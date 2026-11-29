@@ -1,0 +1,14 @@
+Column,Label,Portal_Type,Definition
+_id,,int,
+Crash_Year,Crash Year,text,The year in which the crashes occurred.
+Crash_Police_Region,Crash Police Region,text,Queensland Police Service (QPS) region where the crashes occurred.
+Crash_Severity,Crash Severity,text,"Crash severity is categorised into five levels: Fatal, Hospitalisation, Medical Treatment, Minor Injury and Property damage only. It is based on the maximum severity of all units involved in the crash."
+Involving_Motorcycle_Moped,Involving Motorcycle Moped,text,Indicator if any of the units involved the crashes were motorcycles or mopeds.
+Involving_Truck,Involving Truck,text,Indicator if any of the units involved the crashes were Trucks.
+Involving_Bus,Involving Bus,text,Indicator if any of the units involved the crashes were buses or coaches.
+Count_Crashes,Crash Count,text,Total number of crashes.
+Count_Casualty_Fatality,Fatalities,text,The number of fatalities for all road users involved in a crash. This includes any road users that died within 30 days of the crash as a result of injuries received in the crashes.
+Count_Casualty_Hospitalised,Hospitalised Casualties,text,The number of road users that were sent to hospital as a result of the crashes.
+Count_Casualty_MedicallyTreated,Medically Treated Casualties,text,Number of individuals medically treated (without hospitalisation) as a result of the crashes.
+Count_Casualty_MinorInjury,Minor Injuries,text,Number of individuals with minor injuries from crashes.
+Count_Casualty_All,Total Casualties,text,The number of road users that were either killed or injured as a result of the crashes.

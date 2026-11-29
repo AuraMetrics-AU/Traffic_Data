@@ -12,6 +12,7 @@ This project analyses Queensland road-crash records. It enriches crash locations
   - [`traffic_road_sites.py`](traffic_road_sites.py) — junction and link network for site screening.
   - [`traffic_spatial_lookup.py`](traffic_spatial_lookup.py) — public-layer helpers and a standalone spatial matching utility.
 - The six source CSVs at the project root — crash locations, factors, casualties, vehicle types, driver demographics, and restraints/helmet use.
+- [`Data dictionaries/`](<Data dictionaries/>) — publisher field definitions for the six source crash and casualty CSVs (one CSV per dataset plus a combined [`Data dictionaries.md`](<Data dictionaries/Data dictionaries.md>)).
 - [`Public spatial data/`](Public%20spatial%20data/) — spatial reference layers. See [`sources.json`](<Public spatial data/sources.json>) for providers, source links and attribution.
 - [`Traffic release manifest V6.json`](Traffic%20release%20manifest%20V6.json) — input, code and output checksums, software versions, and run constants.
 - [`Tableau data V6/`](<Tableau data V6/>) — 35 analysis tables for Tableau, including model, screening and reliability results.
@@ -19,7 +20,7 @@ This project analyses Queensland road-crash records. It enriches crash locations
 - [`Write_Ups/`](Write_Ups/) — project write-ups (start at the documentation index) and [`Write_Ups/figures/`](Write_Ups/figures/) draw.io diagrams (editable `.drawio` and exported `.png`).
 - [`Queensland Traffic V6.twbx`](Queensland%20Traffic%20V6.twbx) — packaged Tableau workbook (data included; 12 dashboards). [`Queensland Traffic V6.twb`](Queensland%20Traffic%20V6.twb) is the same workbook linked to the files in `Tableau data V6/`, which must stay beside it. `Queensland Traffic V6 (direct extract).twbx` is a fallback that connects straight to the extracts.
 - [`build_tableau_workbook.py`](build_tableau_workbook.py) — rebuilds the three workbook files from `Tableau data V6/` (needs `tableauhyperapi`).
-- [`Archive/`](Archive/) — earlier analysis versions and the V5 snapshot.
+- [`Archive/`](Archive/) — earlier analysis versions: V2–V4, the full V5 release in `Archive/V5/`, and the pre-review V5 snapshot in `Archive/V5 before review/`.
 
 ## Reproduce the analysis
 
