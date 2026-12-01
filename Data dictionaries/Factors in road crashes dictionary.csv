@@ -1,0 +1,15 @@
+Column,Label,Portal_Type,Definition
+_id,,int,
+Crash_Year,Crash Year,text,The year in which the crashes occurred.
+Crash_Police_Region,Crash Police Region,text,Queensland Police Service (QPS) region where the crashes occurred.
+Crash_Severity,Crash Severity,text,"Crash severity is categorised into five levels: Fatal, Hospitalisation, Medical Treatment, Minor Injury and Property damage only. It is based on the maximum severity of all units involved in the crash."
+Involving_Drink_Driving,Involving Drink Driving,text,Indicator if drink driving was a reported condition for any of the controlling road users in the crash.
+Involving_Driver_Speed,Involving Driver Speed,text,Indicator if speeding was a reported condition for any of the units in the crash.
+Involving_Fatigued_Driver,Involving Fatigued Driver,text,Indicator if fatigue was a reported condition for any of the controlling road users in the crash.
+Involving_Defective_Vehicle,Involving Defective Vehicle,text,Indicator if vehicle defects were a reported condition for any of the units in the crash.
+Count_Crashes,Count Crashes,text,Total number of crashes.
+Count_Fatality,Fatalities,text,Number of fatalities resulting from the crashes.
+Count_Hospitalised,Hospitalised Casualties,text,Number of individuals hospitalised resulting from the crashes.
+Count_Medically_Treated,Medically Treated Casualties,text,Number of individuals medically treated (without hospitalisation) as a result of the crashes.
+Count_Minor_Injury,Minor Injuries,text,Number of individuals with minor injuries from crashes.
+Count_All_Casualties,Total Casualties,text,The number of road users that were either killed or injured as a result of the crashes.

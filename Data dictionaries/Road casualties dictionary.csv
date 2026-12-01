@@ -1,0 +1,9 @@
+Column,Label,Portal_Type,Definition
+_id,,int,
+Crash_Year,Crash Year,text,Year in which the crashes occurred.
+Crash_Police_Region,Crash Police Region,text,Queensland Police Service (QPS) region where the crashes occurred.
+Casualty_Severity,Casualty Severity,text,The severity of the injuries as a result of the crash.
+Casualty_AgeGroup,Casualty Age Group,text,Age group (years) of the casualties injured as a result of the crashes at the time of the crash.
+Casualty_Gender,Casualty Gender,text,Gender of the casualties injured as a result of crashes.
+Casualty_RoadUserType,Casualty Road User Type,text,"The role of the road user in the crash, defined by their control of any vehicles in the crash (Driver, passenger), the vehicle involved (Driver, Rider) and the nature of the crash (Pedestrian)"
+Casualty_Count,Casualty Count,text,The number of road users that were either killed or injured as a result of the crashes.

@@ -1,0 +1,56 @@
+{
+  "dataset": {
+    "title": "Crash data from Queensland roads",
+    "url": "https://www.data.qld.gov.au/dataset/crash-data-from-queensland-roads",
+    "version": "rqC46393- November 2026",
+    "data_last_updated": "2026-11-17T22:59:33.744716",
+    "licence": "Creative Commons Attribution 4.0",
+    "provider": "Transport and Main Roads",
+    "retrieved": "2026-11-29",
+    "method": "CKAN datastore_search (limit=0) field info"
+  },
+  "files": {
+    "Road crash locations dictionary.csv": {
+      "source_csv": "Road crash locations.csv",
+      "resource_id": "e88943c0-5968-4972-a15f-38e120d72ec0",
+      "resource_url": "https://www.data.qld.gov.au/dataset/crash-data-from-queensland-roads/resource/e88943c0-5968-4972-a15f-38e120d72ec0",
+      "resource_last_modified": "2026-11-17T22:31:10.684052",
+      "fields": 53
+    },
+    "Road casualties dictionary.csv": {
+      "source_csv": "Road casualties.csv",
+      "resource_id": "3fc53539-d529-4c1d-85f8-6c92d9e06fc8",
+      "resource_url": "https://www.data.qld.gov.au/dataset/crash-data-from-queensland-roads/resource/3fc53539-d529-4c1d-85f8-6c92d9e06fc8",
+      "resource_last_modified": "2026-11-17T22:43:27.785692",
+      "fields": 8
+    },
+    "Driver demographics dictionary.csv": {
+      "source_csv": "Driver demographics.csv",
+      "resource_id": "dd13a889-2a48-4b91-8c64-59f824ed3d2c",
+      "resource_url": "https://www.data.qld.gov.au/dataset/crash-data-from-queensland-roads/resource/dd13a889-2a48-4b91-8c64-59f824ed3d2c",
+      "resource_last_modified": "2026-11-17T22:47:41.097868",
+      "fields": 17
+    },
+    "Seatbelt restraints and helmet use dictionary.csv": {
+      "source_csv": "Seatbelt restraints and helmet use.csv",
+      "resource_id": "177dc50c-0cf7-46ba-8a69-99695aeaa46a",
+      "resource_url": "https://www.data.qld.gov.au/dataset/crash-data-from-queensland-roads/resource/177dc50c-0cf7-46ba-8a69-99695aeaa46a",
+      "resource_last_modified": "2026-11-17T22:52:19.492966",
+      "fields": 9
+    },
+    "Vehicle types dictionary.csv": {
+      "source_csv": "Vehicle types.csv",
+      "resource_id": "f999155b-37f7-48aa-b5dd-644838130b0b",
+      "resource_url": "https://www.data.qld.gov.au/dataset/crash-data-from-queensland-roads/resource/f999155b-37f7-48aa-b5dd-644838130b0b",
+      "resource_last_modified": "2026-04-24T03:00:12.818625",
+      "fields": 13
+    },
+    "Factors in road crashes dictionary.csv": {
+      "source_csv": "Factors in road crashes.csv",
+      "resource_id": "18ee2911-992f-40ed-b6ae-e756859786e6",
+      "resource_url": "https://www.data.qld.gov.au/dataset/crash-data-from-queensland-roads/resource/18ee2911-992f-40ed-b6ae-e756859786e6",
+      "resource_last_modified": "2026-11-17T22:59:33.744716",
+      "fields": 14
+    }
+  }
+}
