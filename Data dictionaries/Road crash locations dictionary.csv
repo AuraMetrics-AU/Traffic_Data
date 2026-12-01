@@ -1,0 +1,54 @@
+Column,Label,Portal_Type,Definition
+_id,,int,
+Crash_Ref_Number,Crash Reference Number,text,Unique identifier for each crash incident. Deidentified and may not be persistent between releases. First 4 digits currently identify the year of the crash
+Crash_Severity,Crash Severity,text,"Crash severity is categorised into five levels: Fatal, Hospitalisation, Medical Treatment, Minor Injury and Property damage only. It is based on the maximum severity of all units involved in the crash."
+Crash_Year,Crash Year,text,Year in which the crash occurred.
+Crash_Month,Crash Month,text,Month in which the crash occurred.
+Crash_Day_Of_Week,Crash Day Of Week,text,Day of the week when the crash occurred.
+Crash_Hour,Crash Hour,text,Hour (0 to 23) during which the crash occurred.
+Crash_Nature,Crash Nature,text,"Nature of the initial event (Head-on, hit pedestrian, and so on)"
+Crash_Type,Crash Type,text,Logical grouping of crash natures.
+Crash_Longitude,Crash Longitude,text,Longitude coordinate where the crash occurred (GDA2020)
+Crash_Latitude,Crash Latitude,text,Latitude coordinate where the crash occurred (GDA2020)
+Crash_Street,Crash Street,text,Name of the street where the initial crash event occurred.
+Crash_Street_Intersecting,Crash Street Intersecting,text,Name of the first alphabetically listed intersecting street where the crash occurred (if applicable)
+State_Road_Name,State Road Name,text,State-controlled road name of the street where the crash occurred. (Name may differ from any local road name applied to the road section)
+Loc_Suburb,Location Suburb,text,Suburb where the crash occurred.
+Loc_Local_Government_Area,Location Local Government Area,text,Local government area where the crash occurred.
+Loc_Post_Code,Location Post Code,text,Postal code where the crash occurred.
+Loc_Police_Division,Location Police Division,text,Queensland Police Service (QPS) division where the crash occurred.
+Loc_Police_District,Location Police District,text,Queensland Police Service (QPS) district where the crash occurred.
+Loc_Police_Region,Location Police Region,text,Queensland Police Service (QPS) region where the crash occurred.
+Loc_Queensland_Transport_Region,Location Queensland Transport Region,text,Department of Transport and Main Roads (DTMR) Customer Services Branch (CSB) region where the crash occurred.
+Loc_Main_Roads_Region,Location Main Roads Region,text,Department of Transport and Main Roads (DTMR) Program Deliver and Operations (PDO) region where the crash occurred.
+Loc_ABS_Statistical_Area_2,Location ABS Statistical Area 2,text,Australian Bureau of Statistics (ABS) Statistical Area Level 2 (SA2) where the crash occurred.
+Loc_ABS_Statistical_Area_3,Location ABS Statistical Area 3,text,Australian Bureau of Statistics (ABS) Statistical Area Level 3 (SA3) where the crash occurred.
+Loc_ABS_Statistical_Area_4,Location ABS Statistical Area 4,text,Australian Bureau of Statistics (ABS) Statistical Area Level 4 (SA4) where the crash occurred.
+Loc_ABS_Remoteness,Location ABS Remoteness,text,Australian Bureau of Statistics (ABS) Remoteness classification where the crash occurred.
+Loc_State_Electorate,Location State Electorate,text,State electoral division where the crash occurred.
+Loc_Federal_Electorate,Location Federal Electorate,text,Federal electoral division where the crash occurred.
+Crash_Controlling_Authority,Crash Controlling Authority,text,The level of government responsible for maintenance and administration of the road where the crash occurred.
+Crash_Roadway_Feature,Crash Roadway Feature,text,"Features of the roadway where the crash occurred (e.g., bridge, intersection, median etc.)."
+Crash_Traffic_Control,Crash Traffic Control,text,The method used (if any) to direct traffic at the time and location of the crash.
+Crash_Speed_Limit,Crash Speed Limit,text,Speed limit where the crash occurred. (km/h)
+Crash_Road_Surface_Condition,Crash Road Surface Condition,text,"Condition of the road surface at the time of the crash (e.g., sealed, unsealed, sealed-wet etc.)."
+Crash_Atmospheric_Condition,Crash Atmospheric Condition,text,"Weather conditions at the time of the crash (e.g., fog, dust, rain, hail etc.)."
+Crash_Lighting_Condition,Crash Lighting Condition,text,"Lighting conditions at the time of the crash (e.g., daylight, darkness, dawn/dusk etc.)."
+Crash_Road_Horiz_Align,Crash Road Horizontal Alignment,text,"Horizontal alignment of the road (e.g., straight, curved etc.)."
+Crash_Road_Vert_Align,Crash Road Vertical Alignment,text,"Vertical alignment of the road (e.g., level, crest, grade, dip)."
+Crash_DCA_Code,Crash DCA Code,text,"DCA describes the movement and actions of the units involved in the crash [ARRB Technical Manual ATM 29 (Andreassen, 1991 and Andreassen, 1992)], DCA stands for ""Definition for Coding Accident"""
+Crash_DCA_Description,Crash DCA Description,text,The definition of the crash that matches the DCA code
+Crash_DCA_Group_Description,Crash DCA Group Description,text,A grouping of similar crash definitions based on their DCA coding
+DCA_Key_Approach_Dir,DCA Key Approach Direction,text,Compass direction defining the movement of the Key Unit in a crash for DCA coding.
+Count_Casualty_Fatality,Count Casualty Fatality,text,The number of fatalities for all road users involved in a crash. This includes any road users that died within 30 days of the crash as a result of injuries received in the crash.
+Count_Casualty_Hospitalised,Count Casualty Hospitalised,text,The total number of human road users that were sent to Hospital from a crash.
+Count_Casualty_MedicallyTreated,Count Casualty Medically Treated,text,The number of road users that received medical treatment as a result of the crash.
+Count_Casualty_MinorInjury,Count Casualty Minor Injury,text,The number of road users who received minor injuries as a result of the crash.
+Count_Casualty_Total,Count Casualty Total,text,The number of road users that were either killed or injured as a result of the crash.
+Count_Unit_Car,Count Unit Car,text,Number of cars\utilities involved in the crash.
+Count_Unit_Motorcycle_Moped,Count Unit Motorcycle Moped,text,Number of motorcycle\mopeds involved in the crash.
+Count_Unit_Truck,Count Unit Truck,text,Number of trucks involved in the crash.
+Count_Unit_Bus,Count Unit Bus,text,Number of buses involved in the crash.
+Count_Unit_Bicycle,Count Unit Bicycle,text,Number of bicycles involved in the crash.
+Count_Unit_Pedestrian,Count Unit Pedestrian,text,Number of pedestrians involved in the crash.
+Count_Unit_Other,Count Unit Other,text,"Number of other types of vehicles involved in the crash. (This can include animals under human control, trains and so on)"

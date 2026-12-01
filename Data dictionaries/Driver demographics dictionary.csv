@@ -1,0 +1,18 @@
+Column,Label,Portal_Type,Definition
+_id,,int,
+Crash_Year,Crash Year,text,The year in which the crashes occurred.
+Crash_Police_Region,Crash Police Region,text,Queensland Police Service (QPS) region where the crashes occurred.
+Crash_Severity,Crash Severity,text,"Crash severity is categorised into five levels: Fatal, Hospitalisation, Medical Treatment, Minor Injury and Property damage only. It is based on the maximum severity of all casualties involved in the crash."
+Involving_Male_Driver,Involving Male Driver,text,Indicator if the crash involved male motor-vehicle drivers in any of the units in the crash. (Not necessarily the at fault or primary unit in a crash)
+Involving_Female_Driver,Involving Female Driver,text,Indicator if the crash involved female motor-vehicle drivers in any of the units in the crash. (Not necessarily the at fault or primary unit in a crash)
+Involving_Young_Driver_16-24,Involving Young Driver 16-24,text,Indicator if the crash involved young adult (16-24 years) motor-vehicle drivers in any of the units in the crash. (Not necessarily the at fault or primary unit in a crash)
+Involving_Senior_Driver_60plus,Involving Senior Driver 60plus,text,Indicator if the crash involved senior adult (60+ years) motor-vehicle driversin any of the units in the crash. (Not necessarily the at fault or primary unit in a crash).
+Involving_Provisional_Driver,Involving Provisional Driver,text,Indicator if the crash involved provisional licensed motor-vehicle drivers in any of the units in the crash. (Not necessarily the at fault or primary unit in a crash).
+Involving_Overseas_Licensed_Driver,Involving Overseas Licensed Driver,text,Indicator if the crash involved drivers licensed overseas in any of the units in the crash. (Not necessarily the at fault or primary unit in a crash).
+Involving_Unlicensed_Driver,Involving Unlicensed Driver,text,Indicator if the crash involved unlicenced motor-vehicle drivers in any of the units in the crash. (Not necessarily the at fault or primary unit in a crash).
+Count_Crashes,Count Crashes,text,Number of crashes.
+Count_Casualty_Fatality,Fatalities,text,The number of fatalities for all road users involved in a crash. This includes any road users that died within 30 days of the crash as a result of injuries received in the crashes.
+Count_Casualty_Hospitalised,Hospitalised Casualties,text,The number of road users that were sent to hospital as a result of the crashes.
+Count_Casualty_MedicallyTreated,Medically Treated Casualties,text,The number of road users that received medical treatment as a result of the crashes.
+Count_Casualty_MinorInjury,Minor Injuries,text,The number of road users who received minor injuries as a result of the crashes.
+Count_Casualty_All,Total Casualties,text,The number of road users that were either killed or injured as a result of the crashes.
