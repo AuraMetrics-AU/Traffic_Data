@@ -1,0 +1,352 @@
+{
+  "notebook": "Traffic_Incidents_V7.ipynb",
+  "seed": 42,
+  "python": "3.13.6",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "folium": "1.0.0",
+    "scikit-learn": "1.9.1",
+    "mlxtend": "0.25.0",
+    "shapely": "2.2.0",
+    "pyproj": "3.8.0",
+    "pyshp": "3.1.9",
+    "ijson": "3.6.0",
+    "pyarrow": "26.0.1"
+  },
+  "inputs": [
+    {
+      "file": "Road crash locations.csv",
+      "bytes": 215864525,
+      "sha256": "16b9bdcee023615a631e0532b9d3df615763fff959084834dc95882d07a831de"
+    },
+    {
+      "file": "Factors in road crashes.csv",
+      "bytes": 342874,
+      "sha256": "ec7f0a0b7c1a0cc71f6a511a540ba683e58857f8485cc95a5721cba62eb2436a"
+    },
+    {
+      "file": "Road casualties.csv",
+      "bytes": 2434376,
+      "sha256": "3668622044647351b017a8fbf0dcb610b14773a38812e9ab457f3ba4d46a14e1"
+    },
+    {
+      "file": "Vehicle types.csv",
+      "bytes": 223173,
+      "sha256": "3ad71a66925a99d7aaf4a0d17235d6730357ddb4cac41876ff2d92f66a2bde73"
+    },
+    {
+      "file": "Driver demographics.csv",
+      "bytes": 1673073,
+      "sha256": "3403946970520f9c121f70b3fa97f62aeec9f4e1da9a05cdfec912b1820b6188"
+    },
+    {
+      "file": "Seatbelt restraints and helmet use.csv",
+      "bytes": 3616761,
+      "sha256": "e3bab8cf96bb0a479ac0615eb593b7bec63ed1ddbed382d9f770f31855a2584b"
+    },
+    {
+      "file": "Public spatial data/roads.geojson.gz",
+      "bytes": 108186022,
+      "sha256": "7f44bb358982e7333a0ce93f057113681b60d5a50e324e56f7a5274c68b0a92f"
+    },
+    {
+      "file": "Public spatial data/locality.geojson.gz",
+      "bytes": 11330614,
+      "sha256": "6cd9a6bfde4b5b97ee329b0d7b9dba67e8c56f84d4d7a556fc853e017945ebb7"
+    },
+    {
+      "file": "Public spatial data/postal.geojson.gz",
+      "bytes": 7962115,
+      "sha256": "bbc00a34e9db2de7463cf119ce1dddf38b61984b36708e816fbaff6b8cadfc70"
+    },
+    {
+      "file": "Public spatial data/police.zip",
+      "bytes": 1088971,
+      "sha256": "14e1080f16dfa066cca24c916b248d357f2f6d745130488777b65e6fa189d289"
+    },
+    {
+      "file": "Public spatial data/G-NAF Queensland 2026-08.parquet",
+      "bytes": 71685865,
+      "sha256": "c98593eb71a4b8fdac2975fc3faed4786d0a8413cc6a67272099236449fc973b"
+    }
+  ],
+  "code": [
+    {
+      "file": "traffic_spatial_lookup.py",
+      "bytes": 30213,
+      "sha256": "99e0a3e772f77b84c027736c7938dd0dabe0d7db4594c1dfd31ef368187e5f25"
+    },
+    {
+      "file": "traffic_location_recovery.py",
+      "bytes": 40563,
+      "sha256": "e2f28f50e46c86241e01109cd2d7ab080915efe7fd5894a7ab58cf9ffbc7824d"
+    },
+    {
+      "file": "traffic_road_sites.py",
+      "bytes": 10827,
+      "sha256": "6bb23b44671d07db3d007aa2be192d00b6aa02441f285fa7d3ca34be600b9590"
+    }
+  ],
+  "exports": [
+    {
+      "file": "Road crash locations - cleaned V7.csv",
+      "bytes": 264315237,
+      "sha256": "8f98ec62628ad4624fa17c902d46e5e302bc8688669909bc190f5cff700dfd2d"
+    },
+    {
+      "file": "Traffic location and suburb reconciliation V7.csv",
+      "bytes": 298492,
+      "sha256": "5431a031801157477cdd7fa6ffbdee21bc36f1325478c7426b82d47455983686"
+    },
+    {
+      "file": "Traffic casualty restraint and crash context V7.csv",
+      "bytes": 87507,
+      "sha256": "c4647e88fa4c5b9d358fc5b0ed18a3b6dad55cc5a279d0a1e8c71127f8131110"
+    }
+  ],
+  "analysis_exports": [
+    {
+      "file": "Tableau data V7/crashes.csv",
+      "bytes": 225793184,
+      "sha256": "3fb2b1faf309fb8be4be143c309da8e2a30dd0ba0725a1ba070b49113dd66808"
+    },
+    {
+      "file": "Tableau data V7/casualties.csv",
+      "bytes": 2372377,
+      "sha256": "074d703eed915b6d48697fc4b6d2f4086a53791593ff91ba77c07aa9e51b4256"
+    },
+    {
+      "file": "Tableau data V7/restraints.csv",
+      "bytes": 3546496,
+      "sha256": "8c84180cecb22d50c7f840310970a9ebcdc7fe70f4208ff60e5cf64992204f40"
+    },
+    {
+      "file": "Tableau data V7/crash_factors.csv",
+      "bytes": 291355,
+      "sha256": "a292dc744eeed0b094e8e7f5077c9bfbce7fe408beda93c1af0a6cd60b69c89e"
+    },
+    {
+      "file": "Tableau data V7/vehicle_types.csv",
+      "bytes": 187588,
+      "sha256": "1fc38020120b74e6a350dee5b3942fc076dac2d6c604c1239eb2181da6ca3c62"
+    },
+    {
+      "file": "Tableau data V7/driver_demographics.csv",
+      "bytes": 1379058,
+      "sha256": "b8b4aec761a17c0dabadc38962a7a08e3e315be69305e254a35e10981b01c5c9"
+    },
+    {
+      "file": "Tableau data V7/result_region_road_mix.csv",
+      "bytes": 1318,
+      "sha256": "94a7fbfb701ec1550b9f0e10edab0823190aa6742ef11e8f378dad38c860034b"
+    },
+    {
+      "file": "Tableau data V7/result_matched_odds.csv",
+      "bytes": 1048,
+      "sha256": "f25a66cd9f4dee7d582cd8ed75a39133d3094e22a5035776b2010ed3e8503d03"
+    },
+    {
+      "file": "Tableau data V7/result_equipment_fatality_rates.csv",
+      "bytes": 1077,
+      "sha256": "6a9de7a62575021e95489bace5ea0d3d1ca98b488f63e544558a20b57a6acfe8"
+    },
+    {
+      "file": "Tableau data V7/result_speed_severity_region_year.csv",
+      "bytes": 3282,
+      "sha256": "81f44c031a610d45de93adf73df4fd113747a0c0749b66dc9ebd15c4431ca224"
+    },
+    {
+      "file": "Tableau data V7/result_wet_dry_standardised.csv",
+      "bytes": 426,
+      "sha256": "fcd58ee94d596094e271ada70c8f3d01f2cfe0f27eddc09ecfb49703e80bdb64"
+    },
+    {
+      "file": "Tableau data V7/result_hotspots.csv",
+      "bytes": 2901900,
+      "sha256": "502d5f42b9c0e136fed76133bf3b832a06ac60a0c1e41a18b44ee97325cd00c2"
+    },
+    {
+      "file": "Tableau data V7/result_hotspot_factor_profile.csv",
+      "bytes": 39057033,
+      "sha256": "e2982898dff7e15c13d128db9c37b0967a00318053a8e528d6771cf88f65a982"
+    },
+    {
+      "file": "Tableau data V7/result_site_screening.csv",
+      "bytes": 26453967,
+      "sha256": "c249ad6e35f0a03065768da5f29e899c0ea4c51031d52f88731c8f43c8763829"
+    },
+    {
+      "file": "Tableau data V7/result_site_persistence.csv",
+      "bytes": 830,
+      "sha256": "ab4a5b4ab70ad3838984b3f972b94a5988d4eae41e5b2c6f4168f0b40d1011fe"
+    },
+    {
+      "file": "Tableau data V7/result_severity_mix_by_year.csv",
+      "bytes": 2776,
+      "sha256": "b868b03752b39801c8826f8621206ed64a605aa5864fdd9d0359eec13bc4704a"
+    },
+    {
+      "file": "Tableau data V7/result_unit_involvement.csv",
+      "bytes": 2765,
+      "sha256": "223f952b2c77b916fe259eda69f5e2aedd954991d6692074f98d84f8ee6d3fba"
+    },
+    {
+      "file": "Tableau data V7/result_crash_composition.csv",
+      "bytes": 2551,
+      "sha256": "9b85b7044cf2c893994f890c423639696344ab010f1c54d5ff1ea565a45bc7a5"
+    },
+    {
+      "file": "Tableau data V7/result_month_seasonality.csv",
+      "bytes": 8847,
+      "sha256": "36f86bf99756d13bc906d08ad31bf92d83666cde43bc7d3524a7b6dd422d0ecf"
+    },
+    {
+      "file": "Tableau data V7/result_month_severity.csv",
+      "bytes": 1875,
+      "sha256": "d99c96bba372f3360f89bf7d39e48317941ce858ff78123141ca2f5000c15f13"
+    },
+    {
+      "file": "Tableau data V7/result_area_funnel.csv",
+      "bytes": 26216,
+      "sha256": "ff517e877f87157914d5f7b302c5a2a5f510283ed79c5d5ab107b32c005a02a1"
+    },
+    {
+      "file": "Tableau data V7/result_dca_codes.csv",
+      "bytes": 12245,
+      "sha256": "54b9b2a5e632a68551143fa36b0376376707143e892d3a88250852050f036562"
+    },
+    {
+      "file": "Tableau data V7/result_adjusted_odds.csv",
+      "bytes": 5872,
+      "sha256": "ec757d3da1b9b2a2fe235be9f04b1611aed1437c90a7bb4aa5f1a6d710a89300"
+    },
+    {
+      "file": "Tableau data V7/result_model_bootstrap.csv",
+      "bytes": 2058,
+      "sha256": "a95172cb4e933b76c0352573874c62f60b7360b1efb5772e513b4223c5465a77"
+    },
+    {
+      "file": "Tableau data V7/result_model_seed_stability.csv",
+      "bytes": 649,
+      "sha256": "e70dbc89468edc8cfdc1a4b639a5e7b3c415f0f3fa7421ad9be7d909d8964baa"
+    },
+    {
+      "file": "Tableau data V7/result_model_feature_ablation.csv",
+      "bytes": 907,
+      "sha256": "4a385dc45a321f67b642f07ee9b2f8bfc46068cd4cf32b5a08d722dacd09a4a8"
+    },
+    {
+      "file": "Tableau data V7/result_model_threshold_sensitivity.csv",
+      "bytes": 1125,
+      "sha256": "f00a8278c9c88195b377ba9de2264ac089ce973c47ca32c85b4bff8a045349fa"
+    },
+    {
+      "file": "Tableau data V7/result_window_tolerance.csv",
+      "bytes": 100,
+      "sha256": "09e7394a31166b539f307407686c1d55675e68877ddb92de981799a598662238"
+    },
+    {
+      "file": "Tableau data V7/result_site_sensitivity.csv",
+      "bytes": 685,
+      "sha256": "0ea3a836fd4f5b8746b117d3f2b2ec57252d35a93b742a2ac75f2d48f1e12bf5"
+    },
+    {
+      "file": "Tableau data V7/result_rule_recurrence.csv",
+      "bytes": 251,
+      "sha256": "323a85ec17722ae87fd116808a0f5e3f0e187cf100e3fc862175f94893c35913"
+    },
+    {
+      "file": "Tableau data V7/result_association_rules.csv",
+      "bytes": 18007,
+      "sha256": "c82e29e2f3930635c9f8e680c3f49529fc1ffab9ca3c9d96ce9c9143d50fb4d1"
+    },
+    {
+      "file": "Tableau data V7/result_model_summary.csv",
+      "bytes": 3332,
+      "sha256": "d730da9a84d788b914822fb09cd6c726c72e7b218945c6a1d05f3f6d212f8ec9"
+    },
+    {
+      "file": "Tableau data V7/result_model_by_year.csv",
+      "bytes": 886,
+      "sha256": "cb2ce4d90543d59197b38b7989c76ab0ca4639f0e7f5d506e5136fce874108ba"
+    },
+    {
+      "file": "Tableau data V7/result_model_confusion.csv",
+      "bytes": 536,
+      "sha256": "0200303806eb83bbb459c87cc9939acdfcd270d93f9fb27fe8cb81b4305f85eb"
+    },
+    {
+      "file": "Tableau data V7/result_model_precision_recall.csv",
+      "bytes": 45169,
+      "sha256": "0aef6aca5ce8eeff962738c31b40e38bd36b50eb8b0027844dc1be53a07656df"
+    },
+    {
+      "file": "Tableau data V7/result_model_permutation_importance.csv",
+      "bytes": 3825,
+      "sha256": "431eeed8d5d015c7012a8fc941377bf578379346955cf043f1b2d7dfcfca8bd0"
+    },
+    {
+      "file": "Queensland Traffic V7 - Esri Maps.html",
+      "bytes": 1768220,
+      "sha256": "b4b0df6c2cfe58393b704aeeccfa5f0a58d8ebb4d659ea21ec37aaa187d66196"
+    }
+  ],
+  "recording_breaks": {
+    "last_property_damage_only_year": 2010,
+    "overseas_licensed_flag_last_year": 2016
+  },
+  "stable_severity_window": {
+    "years": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "tolerance_percentage_points": 3.0
+  },
+  "comparison_years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "models": {
+    "training_years": [
+      2020,
+      2021,
+      2022
+    ],
+    "validation_year": 2023,
+    "test_year": 2024,
+    "partial_years": [
+      2025
+    ],
+    "fatal_thresholds": {
+      "Logistic regression": 0.0563269816230838,
+      "Gradient boosting": 0.04373193287800338
+    }
+  },
+  "site_screening": {
+    "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "overdispersion_rho": 0.041464663275569906,
+    "shrinkage_k": 23.11692079480068,
+    "junction_snap_m": 40,
+    "link_snap_m": 30
+  }
+}
