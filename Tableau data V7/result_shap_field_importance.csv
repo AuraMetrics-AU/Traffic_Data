@@ -1,0 +1,18 @@
+Field,Group,Mean |SHAP| (log-odds),Period
+"Single vehicle, no pedestrian",Road users,0.2900811510098602,2015–2024
+Remoteness,Context,0.2516153349625064,2015–2024
+Motorcycle or moped,Road users,0.24748095988636598,2015–2024
+Speed zone,Road design and control,0.14200572270774295,2015–2024
+Crash year,Context,0.12818660968467385,2015–2024
+Lighting,Lighting and surface,0.1179529046322774,2015–2024
+Pedestrian,Road users,0.11014828390959534,2015–2024
+Bicycle,Road users,0.08023894152278854,2015–2024
+Roadway feature,Road design and control,0.07299673684032414,2015–2024
+Vertical alignment,Road design and control,0.05926116582879271,2015–2024
+Time of week,Context,0.050304656816690135,2015–2024
+Horizontal alignment,Road design and control,0.04384548525442502,2015–2024
+Truck,Road users,0.03613105123917866,2015–2024
+Traffic control,Road design and control,0.029147224884534813,2015–2024
+Road surface,Lighting and surface,0.005491098344558797,2015–2024
+Weather,Context,0.002159973871694712,2015–2024
+Bus,Road users,0.0005016629437074128,2015–2024
