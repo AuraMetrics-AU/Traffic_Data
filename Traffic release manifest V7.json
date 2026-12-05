@@ -88,6 +88,11 @@
       "file": "traffic_road_sites.py",
       "bytes": 10827,
       "sha256": "6bb23b44671d07db3d007aa2be192d00b6aa02441f285fa7d3ca34be600b9590"
+    },
+    {
+      "file": "traffic_hotspot_profiles.py",
+      "bytes": 19658,
+      "sha256": "002c224d7e812a2d1d04c691adb982fea9a0cf81605d281f67f3291059661263"
     }
   ],
   "exports": [
@@ -172,6 +177,26 @@
       "file": "Tableau data V7/result_hotspot_factor_profile.csv",
       "bytes": 39057033,
       "sha256": "e2982898dff7e15c13d128db9c37b0967a00318053a8e528d6771cf88f65a982"
+    },
+    {
+      "file": "Tableau data V7/result_hotspot_shap_summary.csv",
+      "bytes": 34698,
+      "sha256": "d7a5718d78d16b7ee3167a1b428ae0e35680dbc139feb10d27eb707f224f78d4"
+    },
+    {
+      "file": "Tableau data V7/result_hotspot_shap_profile.csv",
+      "bytes": 294198,
+      "sha256": "7cb764c8f5d2583f5e4c22b70db5a2c25bfccb0b4ac88bb51873d7609cc9c812"
+    },
+    {
+      "file": "Tableau data V7/result_hotspot_shap_levers.csv",
+      "bytes": 1039,
+      "sha256": "c3970cde8110f3cf57b31f119ba89fbb4edf4299c719a3ce5b4677380d13075d"
+    },
+    {
+      "file": "Tableau data V7/result_shap_field_importance.csv",
+      "bytes": 1078,
+      "sha256": "5a9f99ec604d82486fdbc2549afeb74864818a60908c692f94fe2e3a6e5b0766"
     },
     {
       "file": "Tableau data V7/result_site_screening.csv",
@@ -291,7 +316,7 @@
     {
       "file": "Queensland Traffic V7 - Esri Maps.html",
       "bytes": 1768220,
-      "sha256": "b4b0df6c2cfe58393b704aeeccfa5f0a58d8ebb4d659ea21ec37aaa187d66196"
+      "sha256": "2d9c2404f4589822c8ff5e803215671fa3485908f984445bfab9920c3478f0c1"
     }
   ],
   "recording_breaks": {

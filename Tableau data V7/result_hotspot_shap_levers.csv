@@ -1,0 +1,14 @@
+Field,Group,Leading lever (of top 100 sites),Sites where it raises odds ≥10%,Median odds multiplier at those sites,Most common driving level,Period
+Speed zone,Road design and control,28,35,1.2628173636578022,80 - 90 km/h,2015–2024
+Roadway feature,Road design and control,27,24,1.18810586292032,Intersection - Cross,2015–2024
+"Single vehicle, no pedestrian",Road users,14,26,1.3923612898982816,Involved,2015–2024
+Motorcycle or moped,Road users,11,14,1.4094067173960554,Involved,2015–2024
+Lighting,Lighting and surface,5,8,1.1413862483075328,Darkness - Not lighted,2015–2024
+Vertical alignment,Road design and control,5,6,1.1296602492889734,Crest,2015–2024
+Horizontal alignment,Road design and control,4,0,,,2015–2024
+Pedestrian,Road users,2,4,1.1327676606036778,Involved,2015–2024
+Truck,Road users,2,0,,,2015–2024
+Bicycle,Road users,1,4,1.1393005954524833,Involved,2015–2024
+Bus,Road users,0,0,,,2015–2024
+Traffic control,Road design and control,0,0,,,2015–2024
+Road surface,Lighting and surface,0,0,,,2015–2024
