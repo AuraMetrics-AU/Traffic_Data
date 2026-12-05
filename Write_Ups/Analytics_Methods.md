@@ -1,6 +1,6 @@
 # Analytics methods — Queensland road crash analysis
 
-*Covers the descriptive and comparative analyses in `Traffic_Incidents_V6.ipynb` (27 November 2026), the statistical techniques behind them, and a log of every experiment and diagnostic run while building V5 and V6, including the negative results. It sits beside [`Data_Engineering.md`](Data_Engineering.md), which covers how the data was prepared, and [`Model_Engineering.md`](Model_Engineering.md), which covers the predictive and ranking models and their evaluation. Each analysis names its CRISP-ML(Q) phase and notebook section.*
+*Covers the descriptive and comparative analyses in `Traffic_Incidents_V7.ipynb` (30 November 2026), including the V7 road-user-adjusted site comparison and hotspot factor profile, the statistical techniques behind them, and the experiment log from V5–V7. It sits beside [`Data_Engineering.md`](Data_Engineering.md), which covers how the data was prepared, and [`Model_Engineering.md`](Model_Engineering.md), which covers the predictive and ranking models and their evaluation. Each analysis names its CRISP-ML(Q) phase and notebook section.*
 
 ---
 
@@ -185,7 +185,20 @@ Each entry gives the question, the data and window, the method, the output, how 
 
 #### Road-site screening
 
-Excess serious crashes at junctions and links. Covered as a model in `Model_Engineering.md` §5. Its diagnostics are E15–E18 below.
+Excess serious crashes at junctions and links. The original V6 method is covered as a model in [`Model_Engineering.md`](Model_Engineering.md) §5; its diagnostics are E15–E18 below.
+
+#### Road-user-adjusted site comparison and hotspot factor profile (V7)
+
+- **Phase and section:** Phase 3, "Road-site screening and hotspot factor profiles".
+- **Question:** Which shortlisted sites still have excess serious outcomes after allowing for the mix of road users, and what recorded crash patterns distinguish each site?
+- **Data:** Injury crashes with observed coordinates in the latest ten complete years (2015–2024).
+- **Method:**
+  - Keep the V6 road-setting reference (year × site type × speed zone × remoteness) and calculate a second reference stratified by road-user mix. Road-user groups are mutually exclusive: pedestrian/cyclist, motorcycle/moped, truck/bus, car/other unit, no classifiable unit type, and unit type not recorded. For crashes with several groups, the first applicable group in that order is used.
+  - Apply the road-user-specific rate only when that reference cell has at least 30 crashes; otherwise use the road-setting rate. Estimate empirical-Bayes shrinkage separately for the adjusted screen. Rank by adjusted shrunk excess, while retaining the V6 road-setting-only estimate and rank for comparison.
+  - For every site with at least five crashes, compare crash-level unit involvement and recorded crash/road-condition categories with year- and road-setting-matched crashes. Report site counts, known-data denominators, Wilson 95% intervals, expected counts, matched shares and percentage-point differences. For each categorical field, retain up to five most frequent observed levels at the site.
+- **Output:** `result_hotspots`, `result_site_screening`, and `result_hotspot_factor_profile`.
+- **How to read:** A high road-setting-only excess that falls after adjustment suggests the road-user mix accounts for part of the site's excess relative to the reference. The factor profile then shows which recorded patterns are prevalent locally and how they compare with similar year/setting crashes.
+- **Caveats:** The adjustment is descriptive, not a causal estimate. Factors from the grouped driver/crash-factor file are only available by year and police region, so speed involvement, drink driving, fatigue and vehicle defects cannot be profiled for an individual hotspot. The profile does not identify which treatment will work. No traffic-volume exposure is available, so neither excess nor profile shares are risk per trip. The 30-crash cutoff and fallback should be checked in sensitivity analysis.
 
 ### 2.5 Road setting and movement
 
@@ -433,7 +446,7 @@ Every test run while building V5 and V6, in the order they matter, with its ques
 1. **Rainfall:** Do crash counts or serious shares rise in wetter-than-usual months at a location? This needs rainfall amounts (SILO or BoM) joined by month × location or the 4–5 candidate days per crash.
 2. **Exposure:** Are areas and sites risky per trip or per person, not just severe? This needs ABS population by SA2/LGA and traffic volumes.
 3. **Severity drift:** What drove the steady rise in the hospitalisation share across the series, and the step of about 3 points in 2020? Confirm with the data custodian.
-4. **Site screening:** Re-test calibration once site crash frequency is added to the strata, and build a road-user-adjusted variant.
+4. **Site screening:** Re-test calibration once site crash frequency is added to the strata; test the road-user adjustment's 30-crash support cutoff and fallback; add traffic volumes when available.
 5. **Rules:** A redundancy filter, and a later-period check on the stable window.
 6. **Trends:** Breakpoint or interrupted time-series analysis of the fatal share, including 2020.
 7. **Labels:** Cross-check recorded against polygon police region and suburb for all observed points.

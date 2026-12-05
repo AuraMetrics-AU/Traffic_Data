@@ -1,0 +1,19 @@
+# Packages for Traffic_Incidents_V7.ipynb (versions it was last run with)
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+scikit-learn==1.9.1
+mlxtend==0.25.0
+folium==1.0.0
+shapely==2.2.0
+pyproj==3.8.0
+pyshp==3.1.9
+ijson==3.6.0
+pyarrow==26.0.1
+# Rebuilding the Tableau workbook
+tableauhyperapi
+# Running the notebook
+ipykernel
+jupyter
+nbconvert
