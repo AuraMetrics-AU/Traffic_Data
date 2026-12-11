@@ -21,7 +21,7 @@
 5. [Open analytical questions](#5-open-analytical-questions)
 6. [References](#6-references)
 
-> **Coverage of the methodology brief.** Method details and formulas: §2 (each analysis) and §3. Selection criteria for the analytical techniques: §3.1. Experimental design and the reliability programme: §4 (design principles, E1–E31). Evaluation of the analytical methods: the "how to read" and caveats in §2, plus the validation experiments in §4. Supporting material: notebook figures and the `Tableau data V6/result_*` tables named in each entry, and §6. The models (classifiers, adjusted odds, site screening, rules), their algorithms, metrics and selection matrix are in [`Model_Engineering.md`](Model_Engineering.md).
+> **Coverage of the methodology brief.** Method details and formulas: §2 (each analysis) and §3. Selection criteria for the analytical techniques: §3.1. Experimental design and the reliability programme: §4 (design principles, E1–E31). Evaluation of the analytical methods: the "how to read" and caveats in §2, plus the validation experiments in §4. Supporting material: notebook figures and the `Tableau data V7/result_*` tables named in each entry, and §6. The models (classifiers, adjusted odds, site screening, rules), their algorithms, metrics and selection matrix are in [`Model_Engineering.md`](Model_Engineering.md).
 
 ---
 
@@ -185,7 +185,7 @@ Each entry gives the question, the data and window, the method, the output, how 
 
 #### Road-site screening
 
-Excess serious crashes at junctions and links. The original V6 method is covered as a model in [`Model_Engineering.md`](Model_Engineering.md) §5; its diagnostics are E15–E18 below.
+Excess serious crashes at junctions and links. The method is covered as a model in [`Model_Engineering.md`](Model_Engineering.md) §5: the V6 road-setting screen in §5.2–5.5 and the V7 road-user adjustment, factor profile and SHAP explanation in §5.3 and §5.6. Its diagnostics are E15–E18 below.
 
 #### Road-user-adjusted site comparison and hotspot factor profile (V7)
 
@@ -413,7 +413,7 @@ The analytical techniques were chosen against the criteria used for the models (
 
 ## 4. Experiment and diagnostic log
 
-Every test run while building V5 and V6, in the order they matter, with its question, method, result and decision. Negative results are kept on purpose.
+Every test run while building V5 and V6, with the V7 re-runs noted where results changed, in the order they matter, with its question, method, result and decision. Negative results are kept on purpose.
 
 **Design principles.** Each experiment states the question it tests and compares against a baseline or control: a withheld truth (E3–E5), the unadjusted figure (E10–E12), the previous method (E13–E15, E19–E20) or the baseline setting (R-series). It varies one choice at a time, uses the time order of the data where relevant (E14–E15, R7), and records the decision taken. E1–E24 are development experiments that chose the methods. E25–E31 are the reliability programme run on the chosen methods (notebook Phase 4 "Reliability and sensitivity experiments"; details in `Model_Engineering.md` §11).
 
@@ -433,10 +433,10 @@ Every test run while building V5 and V6, in the order they matter, with its ques
 | **E12** | Are the grouped matched odds confounded? (V6) | Crash-level logistic regression against Mantel–Haenszel | Bus 0.84 → 1.01 (no association); truck 1.10 → 1.31; motorcycle 3.06 → 3.35 | Use crash-level adjusted odds for vehicle effects |
 | **E13** | Can K-Means find hotspots? (V3–V4) | K-Means on longitude, latitude, hour and year | Clusters separated the early and late recording periods | Rejected |
 | **E14** | Do DBSCAN count hotspots persist? (V5) | 529 DBSCAN hotspots; 200 m grid two-period test | The top 100 cells fell to 0.61× next period while all cells rose 1.19×; 22 stayed in the top 100 | Counts regress to the mean; replaced in V6 |
-| **E15** | Does excess ranking persist better than count ranking? (V6) | Rank sites in 2015–19 by count, raw excess and shrunk excess; measure in 2020–24 | Count top 100: −3 excess later. Raw and shrunk top 100: +50 and +45. Shrinkage did not improve the ranking order. | Use excess ranking; shrinkage for magnitudes |
-| **E16** | Why do shrunk estimates overshoot? (V6) | Decile calibration, crash-weighted on both sides; excess share by site-size band | Slope ≈ 1 with a 3–4 point offset; excess share falls from +3.2 points (1 crash) to −7.4 (20+) | The reference is off, not k. Next: add site frequency to the strata. |
+| **E15** | Does excess ranking persist better than count ranking? (V6) | Rank sites in 2015–19 by count, raw excess and shrunk excess; measure in 2020–24 | Count top 100: −3 excess later. Raw and shrunk top 100: +50 and +45. Shrinkage did not improve the ranking order. **V7 re-run with the road-user-adjusted expectation:** count +7; raw +54; shrunk +57. | Use excess ranking; shrinkage for magnitudes |
+| **E16** | Why do shrunk estimates overshoot? (V6) | Decile calibration, crash-weighted on both sides; excess share by site-size band | Slope ≈ 1 with a 3–4 point offset; excess share falls from +3.2 points (1 crash) to −7.4 (20+). **V7:** slope 0.93, offset about 2 points; −6.2 at 20+. | The reference is off, not k. Next: add site frequency to the strata. |
 | **E17** | Are stacked coordinates geocoding artefacts? (V6) | Stacked-point share by site type | 26% of junction-site crashes against 0.5% on links; none at top links | Intersection geocoding; review claim corrected; report per site |
-| **E18** | What drives excess at the top rural links? (V6) | Motorcycle share at top sites | 33% at the top-20 links against 12% statewide (Mt Mee Rd 75%, Northbrook Pkwy 86%) | Flag as motorcycle routes; a road-user-adjusted variant is open |
+| **E18** | What drives excess at the top rural links? (V6) | Motorcycle share at top sites | 33% at the top-20 links against 12% statewide (Mt Mee Rd 75%, Northbrook Pkwy 86%) | Flag as motorcycle routes. **Done in V7:** the road-user-adjusted ranking lowers the crash-weighted motorcycle share of the top-20 links from 26% to 17% (`Model_Engineering.md` §5.3, §5.5). |
 | **E19** | Did SMOTENC help the V5 classifier? | Random Forest with and without SMOTENC, average precision | Fatal average precision 0.088 → 0.081; recall up, precision 0.05 | Drop resampling |
 | **E20** | Do binary models on the stable window beat V5? (V6) | Gradient boosting and logistic regression, time split; scored on V5's test years | Fatal average precision 0.13 vs 0.091; precision 9–10% vs 5–6.5% at about 50% recall; logistic regression = boosting | Logistic regression recommended; not operational |
 | **E21** | Do association rules change on the stable window? (V6) | Apriori 2020–2024 against V5's 2001–2025 | Baseline 49.9% vs 42.6%; 136 rules vs 40; head-on in 100–110 km/h still leads (lift 1.70) | Use the window; a redundancy filter is pending |
@@ -448,7 +448,7 @@ Every test run while building V5 and V6, in the order they matter, with its ques
 | **E27 (R3)** | Which inputs carry the signal? Can severe crashes be predicted from inputs known before a crash? | Feature-group ablation | Fatal average precision 0.118 → 0.089 (no unit counts), 0.082 (no crash description), 0.051 (road, time and environment only) | Only weak prediction before a crash; the models describe crashes that occurred |
 | **E28 (R4)** | Is the alert trade-off sensitive to the recall target? | Targets 0.3–0.7 | Smooth: 14–16% precision at 30% recall down to about 6% at 70% | 50% kept as a middle point; no setting suits operational use |
 | **E29 (R5)** | Is the stable window an artefact of the tolerance? | Tolerances 2–5 points | 3–5 points → 2020–2024; 2 points → 2023–2024 | Window robust |
-| **E30 (R6)** | Is the site list robust to analyst choices? | Snapping, minimum crashes, strata varied | Top-100 overlap 95–100; without remoteness 61 | Robust; keep remoteness in the reference |
+| **E30 (R6)** | Is the site list robust to analyst choices? | Snapping, minimum crashes, strata varied | Top-100 overlap 95–100; without remoteness 61. **V7:** road-setting variants share 81–82 of the road-user-adjusted top 100; without remoteness 53. | Robust; keep remoteness in the reference. Re-run with the adjustment inside each variant. |
 | **E31 (R7)** | Do the association rules recur over time? | Apriori 2020–22 against 2023–24 | 125 rules shared; 11 of the top 12 recur; lift r = 0.88 | Rules stable within the window |
 
 ---

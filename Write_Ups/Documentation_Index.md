@@ -1,6 +1,6 @@
 # Documentation index — Queensland road crash analysis (V7)
 
-*The entry point to the project documentation. Each proposal section has one document; every document links back here and to its neighbours. The analysis itself is [`Traffic_Incidents_V7.ipynb`](../Traffic_Incidents_V7.ipynb), with the previous release in [`Traffic_Incidents_V6.ipynb`](../Traffic_Incidents_V6.ipynb). Some documents still describe the V6 build where V7 left that work unchanged. The project overview and run instructions are in [`README.md`](../README.md).*
+*The entry point to the project documentation. Each proposal section has one document; every document links back here and to its neighbours. The analysis itself is [`Traffic_Incidents_V7.ipynb`](../Traffic_Incidents_V7.ipynb), with the previous release in [`Archive/V6/`](../Archive/V6/). Some documents still describe the V6 build where V7 left that work unchanged. The project overview and run instructions are in [`README.md`](../README.md).*
 
 ---
 
@@ -81,5 +81,5 @@ To regenerate:
 | E1–E31 | Development and reliability experiments | `Analytics_Methods.md` §4 |
 | R1–R7 | Reliability experiments (= E25–E31) | `Model_Engineering.md` §11; notebook Phase 4 |
 | A1–A12 | Implementation activities | `Implementation_Design.md` §20 |
-| T1–T14, M0–M9 | Timeline tasks and milestones | `Timeline_and_Milestones.md` |
+| T1–T14 (plus conditional T15), M0–M9 | Timeline tasks and milestones | `Timeline_and_Milestones.md` |
 | RK-01–RK-33 | Risks | `Risk_Management.md` |

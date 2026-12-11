@@ -1,6 +1,6 @@
 # Implementation design — Queensland road crash analysis
 
-*Describes how the V6 analysis is built (27 November 2026): components, data flow, notebook structure, module interfaces, caching, configuration, validation, outputs, run procedure, conventions, technical debt and the planned rainfall extension. The companion documents cover the data work ([`Data_Engineering.md`](Data_Engineering.md)), the models ([`Model_Engineering.md`](Model_Engineering.md)) and the analyses and experiments ([`Analytics_Methods.md`](Analytics_Methods.md)).*
+*Describes how the V7 analysis is built (V7 of 3–5 December 2026, on the V6 design of 27 November 2026): components, data flow, notebook structure, module interfaces, caching, configuration, validation, outputs, run procedure, conventions, technical debt and the planned rainfall extension. The companion documents cover the data work ([`Data_Engineering.md`](Data_Engineering.md)), the models ([`Model_Engineering.md`](Model_Engineering.md)) and the analyses and experiments ([`Analytics_Methods.md`](Analytics_Methods.md)).*
 
 ---
 
@@ -51,7 +51,7 @@
 
 *Figure 1. Components and data flow. Editable source: [`Write_Ups/figures/implementation_components.drawio`](figures/implementation_components.drawio). The layered system view is in [`Analytical_System_Architecture.md`](Analytical_System_Architecture.md).*
 
-The notebook is the orchestrator and holds all analysis logic. The modules hold geospatial plumbing that is slow, long, or reused outside the notebook. The Tableau builder is a separate post-processing step that reads the notebook's exports and writes the V6 workbook.
+The notebook is the orchestrator and holds all analysis logic. The modules hold geospatial plumbing that is slow, long, or reused outside the notebook. The Tableau builder is a separate post-processing step that reads the notebook's exports and writes the V7 workbook.
 
 ---
 
@@ -59,11 +59,14 @@ The notebook is the orchestrator and holds all analysis logic. The modules hold 
 
 | Component | Type | Responsibility | Size |
 |---|---|---|---|
-| `Traffic_Incidents_V6.ipynb` | Notebook | Loads sources, audits, prepares and explores data, models, evaluates, exports, writes the manifest | 177 cells (41 code) |
+| `Traffic_Incidents_V7.ipynb` | Notebook | Loads sources, audits, prepares and explores data, models, evaluates, exports, writes the manifest | 187 cells (44 code) |
 | `traffic_location_recovery.py` | Python module | Coordinate and locality recovery pipeline (V5 cells 16–41), with cache | 752 lines |
 | `traffic_spatial_lookup.py` | Python module and CLI | Public-layer helpers: name normalisation, junction and corridor tests, G-NAF, polygon lookups. Standalone CLI `main(layers)`. | 579 lines |
-| `traffic_road_sites.py` | Python module | Junction and link network from the roads layer; crash-to-site assignment; labels and geometry | 249 lines |
-| `build_tableau_workbook.py` | Script | Generates `.twb`/`.twbx` from in-code sheet and dashboard specs; writes `.hyper` extracts (`tableauhyperapi`); checks field references | 801 lines |
+| `traffic_road_sites.py` | Python module | Junction and link network from the roads layer; crash-to-site assignment; labels and geometry | 251 lines |
+| `traffic_hotspot_profiles.py` | Python module (V7) | Road-user-adjusted expectations, matched per-site factor profiles, field encoding, exact linear SHAP values and per-site SHAP profiles and summaries | 387 lines |
+| `tests/test_traffic_hotspot_profiles.py` | Unit tests (V7) | 11 `unittest` tests for the hotspot module; `python -m unittest discover -s tests` | 179 lines |
+| `requirements.txt` | Dependency pins (V7) | The package versions V7 was last run with, matching the manifest | — |
+| `build_tableau_workbook_v7.py` | Script | Generates `.twb`/`.twbx` from in-code sheet and dashboard specs; writes `.hyper` extracts (`tableauhyperapi`); checks field references. The V6 builder is in `Archive/V6/`. | 972 lines |
 | `.cache/build_v6/build_v6.py` | Scratch tool | Assembled V6 from V5 cells plus `cells/*.py|md`. Not part of the run. | — |
 | `.cache/build_v6/run_notebook.py` | Scratch tool | Headless executor built on `jupyter_client`, used because `nbconvert` is not installed | — |
 | `Traffic Data.code-workspace`, `.vscode/settings.json` | Editor config | VS Code workspace using the project `.venv` | — |
@@ -81,9 +84,9 @@ The notebook is the orchestrator and holds all analysis logic. The modules hold 
 | Explore (2) | `cleaned`, `regional_sources` | Descriptive analyses (`Analytics_Methods.md` §2) | Charts, tables; `casualty_context_flat` → context CSV |
 | Model (3) | `raw`/`cleaned`, roads layer | Classifiers, `load_network()` + `assign_sites()` + screening, Apriori, adjusted odds | `fitted_models`, `sites`, `hotspots`, `rule_table`, `adjusted_odds` |
 | Evaluate (4) | fitted models, test splits | Metrics, thresholds, calibration, importance | `model_summary`, `annual_model_audit`, `pr_curves`, `importance` |
-| Export (5) | all results | Tableau shaping, Esri page | `Tableau data V6/*.csv`, Esri HTML |
+| Export (5) | all results | Tableau shaping, Esri page | `Tableau data V7/*.csv`, Esri HTML |
 | Release (5) | all files | SHA-256 fingerprints, constants | Release manifest JSON |
-| Package (post-run) | `Tableau data V6/` | `build_tableau_workbook.py` | `.twbx` (V5 only today) |
+| Package (post-run) | `Tableau data V7/` | `build_tableau_workbook_v7.py` | V7 `.twbx`, `.twb` and direct-extract `.twbx` (14 dashboards, 66 sheets) |
 
 ---
 
@@ -242,12 +245,12 @@ Recommended next step: move the preservation, reconciliation and module checks i
 
 | Output | Consumer | Contract |
 |---|---|---|
-| `Road crash locations - cleaned V6.csv` | Analysts, GIS | 53 source columns unchanged, plus 47 added columns (`Data_Engineering.md` appendix). One row per crash, source row order. |
-| `Traffic location and suburb reconciliation V6.csv` | Data-quality follow-up | One row per crash eligible for public lookup (877) |
-| `Traffic casualty restraint and crash context V6.csv` | Analysts | One row per year × police region (186). Prefixed column blocks. Zero = reported none; blank = not reported. |
-| `Tableau data V6/*.csv` | `build_tableau_workbook.py`, Tableau | Readable field names. Ordered categories prefixed (`1 · …`). Additive count fields. Result tables carry `Period`. Model tables keep the V5 column layout where possible. |
-| `Queensland Traffic V6 - Esri Maps.html` | Browser | Self-contained tabbed page with four Folium maps in `srcdoc` iframes. Needs internet for tiles and JS libraries. |
-| `Traffic release manifest V6.json` | Audit, comparison between runs | Inputs, code, exports and analysis exports with bytes and SHA-256. Package versions, seed, breaks, windows, model years, thresholds and screening constants. |
+| `Road crash locations - cleaned V7.csv` | Analysts, GIS | 53 source columns unchanged, plus 47 added columns (`Data_Engineering.md` appendix). One row per crash, source row order. |
+| `Traffic location and suburb reconciliation V7.csv` | Data-quality follow-up | One row per crash eligible for public lookup (877) |
+| `Traffic casualty restraint and crash context V7.csv` | Analysts | One row per year × police region (186). Prefixed column blocks. Zero = reported none; blank = not reported. |
+| `Tableau data V7/*.csv` | `build_tableau_workbook_v7.py`, Tableau | Readable field names. Ordered categories prefixed (`1 · …`). Additive count fields. Result tables carry `Period`. Model tables keep the V5 column layout where possible. |
+| `Queensland Traffic V7 - Esri Maps.html` | Browser | Self-contained tabbed page with four Folium maps in `srcdoc` iframes. Needs internet for tiles and JS libraries. |
+| `Traffic release manifest V7.json` | Audit, comparison between runs | Inputs, code, exports and analysis exports with bytes and SHA-256. Package versions, seed, breaks, windows, model years, thresholds and screening constants. |
 
 All file writes go through a temp file in the destination folder followed by an atomic rename.
 
@@ -257,16 +260,16 @@ All file writes go through a temp file in the destination folder followed by an 
 
 **Interactive (normal use).**
 1. Open the project in VS Code or Jupyter with the `.venv` kernel (Python 3.14.4).
-2. Keep the six CSVs at the project root, `Public spatial data/` beside them, and the three `.py` modules in the same folder.
+2. Keep the six CSVs at the project root, `Public spatial data/` beside them, and the four `traffic_*.py` modules in the same folder. Install the packages with `pip install -r requirements.txt`.
 3. Run all cells top to bottom. A warm run takes about 1 minute; a cold run (no `.cache/`) about 1.5 minutes. The slowest cells are site screening and model evaluation (about 15 s each).
 
 **Headless.**
 
 ```bash
-.venv/bin/python .cache/build_v6/run_notebook.py Traffic_Incidents_V6.ipynb
+.venv/bin/python .cache/build_v6/run_notebook.py Traffic_Incidents_V7.ipynb
 ```
 
-This executes in place and stores outputs. To use the standard tool instead, install `nbconvert` and run `jupyter nbconvert --to notebook --execute --inplace`. Note that the `.venv/bin/jupyter` launcher points at the old `Traffic Data` folder path, so call it as `.venv/bin/python -m jupyter …` instead.
+This executes in place and stores outputs. The runner takes the notebook path as its argument; it was last used on V6 (V7's saved outputs come from an interactive run). To use the standard tool instead, install `nbconvert` and run `jupyter nbconvert --to notebook --execute --inplace`. Note that the `.venv/bin/jupyter` launcher points at the old `Traffic Data` folder path, so call it as `.venv/bin/python -m jupyter …` instead.
 
 **Google Colab.** Uncomment the setup cell. The Drive folder needs the CSVs, `Public spatial data/` and the three modules.
 
@@ -288,13 +291,13 @@ This executes in place and stores outputs. To use the standard tool instead, ins
 | openpyxl | 3.1.5 | Reading `ML Model Cheat Sheet.xlsx` only; not used by the notebook |
 | tableauhyperapi | (optional) | Workbook build |
 
-`imbalanced-learn` was removed in V6. Versions are recorded per run in the manifest. A lockfile (`requirements.txt` with exact pins) is still to do.
+`imbalanced-learn` was removed in V6. Versions are recorded per run in the manifest, and V7 added `requirements.txt` with the same exact pins. A hashed lockfile is still to do.
 
 ---
 
 ## 13. Conventions
 
-- **Versioning.** The notebook, exports, map page, manifest and Tableau folder all carry the release suffix (`V5`, `V6`). Earlier releases go to `Archive/`. A new version is a new file, never an in-place edit of an older release.
+- **Versioning.** The notebook, exports, map page, manifest and Tableau folder all carry the release suffix (`V5`, `V6`, `V7`). Earlier releases go to `Archive/` (V5 and V6 are in `Archive/V5/` and `Archive/V6/`). A new version is a new file, never an in-place edit of an older release.
 - **Documentation files.** `Title_Case_With_Underscores.md` in `Write_Ups/` (README.md stays at the project root):
   - `Analytical_Goals_and_Tasks.md`
   - `Data_and_Resources.md`
@@ -326,15 +329,15 @@ This executes in place and stores outputs. To use the standard tool instead, ins
 
 | Item | Impact | Suggested fix |
 |---|---|---|
-| ~~`build_tableau_workbook.py` targets V5 tables~~ — **resolved 27 Nov 2026** | V6 workbook built (12 dashboards, 61 sheets) | Rebuild in every release run; the builder's checks catch layout changes |
-| `README.md` describes V5 | Readers start at the old version | Update to V6 and link the four design documents |
+| ~~Tableau builder targets older tables~~ — **resolved 11 Dec 2026** | V7 workbook built by `build_tableau_workbook_v7.py` (14 dashboards, 66 sheets, including the factor profile and SHAP explanation) | Rebuild in every release run; the builder's checks catch layout changes |
+| ~~`README.md` describes an older release~~ — **resolved 11 Dec 2026** | README describes V7 and links the documentation index | Update with each release |
 | Builder and runner live in `.cache/build_v6/` | Could be deleted with the cache | Move to `tools/` if they should be kept |
 | Notebook relies on kernel state and run order | Running cells out of order breaks later cells | Acceptable for analysis. Larger reusable steps could move to modules as location recovery did. |
-| No automated test suite | Module changes are only checked by a full run | `pytest` on a fixture extract (§9) |
-| No lockfile | Reinstalls may drift | `requirements.txt` with exact pins from the manifest |
+| Tests cover only `traffic_hotspot_profiles.py` | Changes to the other modules are only checked by a full run | Extend the V7 `unittest` suite, or `pytest` on a fixture extract (§9) |
+| ~~No lockfile~~ — **partly resolved in V7** | `requirements.txt` pins exact versions but has no hashes | Add hashes or a lockfile tool if reinstalls drift |
 | `.venv/bin/jupyter` shebang points at an old path | `jupyter` command fails | Recreate the venv or call `python -m jupyter` |
 | `nbconvert` not installed | Headless runs need the custom runner | Install `nbconvert` (adds dependencies) or keep the runner in `tools/` |
-| Site-screening reference ignores site frequency and road-user mix | Busy sites read 3–4 points high; motorcycle routes dominate links | See `Model_Engineering.md` §5.4 |
+| Site-screening reference ignores site frequency | Busy sites read about 2 points high after the V7 road-user adjustment (3–4 points before it) | See `Model_Engineering.md` §5.5 |
 | Temp-volume disk quota on this machine | Shell tools fail to capture output | Free space under `/tmp/claude-1000` or set `CLAUDE_CODE_TMPDIR` |
 
 ---
@@ -379,7 +382,7 @@ This is a proposed design, not yet built. It follows the same patterns as the ex
 | Language runtime | Python 3.14.4 in a project virtual environment (`.venv`) | One environment for notebook, modules and builder |
 | IDE | VS Code with the Python and Jupyter extensions (`Traffic Data.code-workspace`) | Jupyter Lab, or Google Colab via the setup cell, also work |
 | Notebook kernel | `ipykernel`; headless runs through `jupyter_client` | §11 |
-| Version control | Git, with Git LFS for large CSV and spatial files; GitHub remote `AuraMetrics-AU/Traffic_Data` | Releases are tagged by file suffix (V5, V6) |
+| Version control | Git, with Git LFS for large CSV and spatial files; GitHub remote `AuraMetrics-AU/Traffic_Data` | Releases are tagged by file suffix (V5, V6, V7) |
 | Visual analytics | Tableau (workbook built by script; Tableau Public compatible through `.hyper` extracts) | Interactive dashboards for non-technical users |
 | Web maps | Folium (Leaflet) on Esri basemaps, packaged as one HTML page | Opens in any browser |
 | Documentation and diagrams | Markdown in the repository; diagrams in **draw.io** (`Write_Ups/figures/*.drawio`, generated by `make_drawio_diagrams.py`, exported to PNG with the draw.io desktop CLI `/snap/bin/drawio`) | PNGs render everywhere; `.drawio` files stay editable |
@@ -426,15 +429,15 @@ The **batch** strategy from the cheat sheet's *Model Deployment* sheet suits thi
 
 **Release procedure for each data refresh.**
 1. **Acquire:** download the six crash CSVs and any updated layers, and record the source URLs and download dates (`Data_and_Resources.md` §6).
-2. **Branch:** create `release/V7`, copy the notebook to `Traffic_Incidents_V7.ipynb`, and update the version suffixes.
+2. **Branch:** create `release/V8`, copy the notebook to `Traffic_Incidents_V8.ipynb`, and update the version suffixes.
 3. **Run:** clear `.cache/` and run headless in the release environment. The run fails fast on any assertion.
 4. **Review gates:**
    - Recording and severity-mix checks show no new break, or the break is handled.
    - Tallies are zero-difference.
    - Reliability experiments hold (R1–R7 within agreed limits, §19).
    - "What this achieved" notes are updated to the new figures.
-5. **Package:** run `build_tableau_workbook.py` (once updated for the V6 layouts) and check the Esri page opens.
-6. **Record:** commit the manifest, tag the release `v7.0`, write release notes listing changes and checksums, and move the superseded release to `Archive/`.
+5. **Package:** copy the builder to the new version (as `build_tableau_workbook_v7.py` was), run it and check the Esri page opens.
+6. **Record:** commit the manifest, tag the release `v8.0`, write release notes listing changes and checksums, and move the superseded release to `Archive/`.
 7. **Publish:** upload the workbook to Tableau, publish the Esri page and exports, and announce to users with a link to the release notes.
 8. **Rollback:** if a problem is found after publication, re-publish the previous tagged release's files. They are immutable and checksummed in its manifest.
 
@@ -493,11 +496,11 @@ The **batch** strategy from the cheat sheet's *Model Deployment* sheet suits thi
 | A2 | Data acquisition | Download crash files and spatial layers; record sources | `Public spatial data/`, `sources.json` | Done |
 | A3 | Data preparation and quality | Location recovery, tallies, recording changes, severity drift | `traffic_location_recovery.py`, cleaned and reconciliation CSVs, `Data_Engineering.md` | Done |
 | A4 | Exploratory and comparative analytics | Time, place, setting, road users, casualties, standardisation, funnels | Phase 2 analyses, `Analytics_Methods.md` | Done |
-| A5 | Modelling | Severity models, adjusted odds, site screening, rules | `traffic_road_sites.py`, Phase 3 cells, `Model_Engineering.md` | Done |
+| A5 | Modelling | Severity models, adjusted odds, site screening, rules; V7 road-user adjustment, factor profile and SHAP explanation | `traffic_road_sites.py`, `traffic_hotspot_profiles.py`, Phase 3 cells, `Model_Engineering.md` | Done |
 | A6 | Evaluation and reliability | Held-out evaluation, R1–R7 experiments | Phase 4 cells, `result_*` experiment tables | Done |
-| A7 | Packaging and publication | Tableau exports, Esri page, manifest | `Tableau data V6/`, map page, manifest, V6 workbook | Done |
-| A8 | Documentation | Design and methods documents, diagrams, README | Eight `.md` documents and four draw.io diagrams | Done; README update pending |
-| A9 | Engineering hardening | Lockfile, pytest suite, move tools to `tools/`, fix the venv launcher, Docker image | Repository changes | Planned |
+| A7 | Packaging and publication | Tableau exports, Esri page, manifest | `Tableau data V7/`, map page, manifest, V7 workbook | Done; publishing to Tableau Public/Server remains |
+| A8 | Documentation | Design and methods documents, diagrams, README | Ten `.md` documents, the README and the draw.io diagrams | Done (aligned with V7 on 11 Dec 2026) |
+| A9 | Engineering hardening | Lockfile, pytest suite, move tools to `tools/`, fix the venv launcher, Docker image | Repository changes | Started in V7 (`requirements.txt`, unit tests for the hotspot module) |
 | A10 | Rainfall integration | `traffic_weather.py`, join, analysis | New module, notebook sections | Planned (data source decision pending) |
 | A11 | Exposure data | ABS population; traffic volumes for a safety performance function | New inputs, rates, refined screening | Planned |
 | A12 | Stakeholder review and operational decision | Confirm objectives and acceptance criteria; decide on model use | Signed-off use case | Planned |
@@ -509,7 +512,7 @@ How the activities map to timeline tasks:
 | Activity | Timeline tasks |
 |---|---|
 | A1–A6 | Completed by M1 (27 Nov 2026) |
-| A7 (V6 workbook) | T2 → M2 |
+| A7 (V7 workbook) | T2 → M2 |
 | A8 (README) | T2 → M2 |
 | A9 | T3 → M4, then T11 |
 | A10 | T5, T6 → M5 |
@@ -525,7 +528,7 @@ The full risk register is maintained in [`Risk_Management.md`](Risk_Management.m
 The implementation-specific risks are:
 - **RK-07:** dependency drift.
 - **RK-08:** notebook run order.
-- **RK-09:** Tableau builder out of step with V6.
+- **RK-09:** Tableau builder out of step with the notebook's exports.
 - **RK-10:** tooling in `.cache/`.
 - **RK-11 and RK-12:** memory and disk limits.
 - **RK-16:** headless runner.

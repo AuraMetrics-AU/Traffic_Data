@@ -334,8 +334,8 @@ Reported driver/crash factors such as speed involvement, drink driving, fatigue 
 
 For site *i* with *n* injury crashes, observed serious crashes *O* and expected serious crashes *E* = Σ stratum shares:
 
-- **Overdispersion.** ρ, the intra-site correlation of serious outcomes beyond binomial, is estimated by method of moments across sites with two or more crashes: ρ = Σ[(O − E)² − V] / Σ[V(n − 1)], where V = Σp(1 − p). The estimate is ρ = 0.0446.
-- **Shrinkage constant.** k = (1 − ρ)/ρ = 21.4 crashes. This is the beta-binomial prior strength.
+- **Overdispersion.** ρ, the intra-site correlation of serious outcomes beyond binomial, is estimated by method of moments across sites with two or more crashes: ρ = Σ[(O − E)² − V] / Σ[V(n − 1)], where V = Σp(1 − p). The estimate is ρ = 0.0446 for the V6 road-setting reference and ρ = 0.0415 for the V7 road-user-adjusted reference, which explains slightly more of the between-site variation.
+- **Shrinkage constant.** k = (1 − ρ)/ρ = 21.4 crashes (road-setting) and 23.1 crashes (road-user-adjusted, the V7 ranking). This is the beta-binomial prior strength.
 - **Shrunk excess** = (O − E) × n/(n + k). A site with 21 crashes keeps about half its raw excess, and one with 5 keeps about a fifth.
 - **Ranking:** by shrunk excess, sites with five or more injury crashes (5,645 of 55,943).
 
@@ -352,15 +352,15 @@ For site *i* with *n* injury crashes, observed serious crashes *O* and expected 
 
 ### 5.5 Validation and what it showed
 
-A two-period test ranked sites on 2015–2019 and measured them in 2020–2024:
+A two-period test ranked sites on 2015–2019 and measured them in 2020–2024. V7 runs it with the road-user-adjusted expectation; the V6 road-setting results are given in brackets.
 
-- **Count ranking.** The top 100 by serious-crash count kept **no** excess next period (−3 serious crashes), which confirms the V5 problem.
-- **Excess ranking.** The top 100 by raw or shrunk excess kept **45–50** serious crashes above expected, about 15% of their earlier raw excess. These are persistent severity problems.
-- **Calibration.** Pooled by decile, shrunk estimates track the later period with a slope close to 1. Raw estimates span −34 to +32 points but the later period only −9 to +6.
-- **Shrinkage did not improve the ranking order** over raw excess. Its benefit is the size of the estimates, not which sites are listed.
-- **Known offset in the V6 baseline.** Shrunk estimates run about 3–4 points high because busy sites sit below their stratum's expected share, from +3.2 points at one-crash sites to −7.4 at sites with 20 or more. The shrinkage strength is about right; the reference it shrinks towards is off. V7 retains this road-setting-only comparison. **Next step:** add site crash frequency (or traffic volume) to the strata and check whether it improves calibration after the road-user adjustment.
-- **Robustness (R6).** The top 100 keep 98–100 sites under tighter (30/20 m) or looser (50/40 m) snapping and minimum crash counts of 3 or 10. They keep 95 when the year is dropped from the strata. Dropping remoteness changes the list to 61 shared sites and k falls from 21 to 8, so remoteness must stay in the reference.
-- **Interpretation note.** The top-ranked links are largely recreational motorcycle routes: 33% of their crashes involve a motorcycle, against 12% statewide. The expectation allows for road setting but not road users, so a road-user-adjusted variant is listed as a follow-up. V7 adds it (§5.3).
+- **Count ranking.** The top 100 by serious-crash count kept almost **no** excess next period: +7 serious crashes, 3% of their earlier excess (V6: −3). This confirms the V5 problem.
+- **Excess ranking.** The top 100 by raw and shrunk excess kept **54 and 57** serious crashes above expected, 16% and 18% of their earlier raw excess (V6: 50 and 45, about 15%). These are persistent severity problems.
+- **Calibration.** Pooled by decile, shrunk estimates track the later period with a slope of 0.93. Raw estimates span −32 to +33 points but the later period only −9 to +6.
+- **Shrinkage made little difference to the ranking order** over raw excess (17 against 10 sites still in the later top 100). Its benefit is the size of the estimates, not which sites are listed.
+- **Known offset.** Shrunk estimates run about 2 points high after the road-user adjustment (3–4 points in the V6 road-setting screen), because busy sites sit below their stratum's expected share: +3.2 points at one-crash sites, −1.9 at 5–9 crashes and −6.2 at 20 or more. The shrinkage strength is about right; the reference it shrinks towards is still off. **Next step:** add site crash frequency (or traffic volume) to the strata.
+- **Robustness (R6).** In V7 the variants are road-setting screens compared with the road-user-adjusted top 100. The unchanged road-setting screen shares 82 of the top 100 (15 of the top 20), so the adjustment changes 18 sites. Tighter (30/20 m) or looser (50/40 m) snapping, minimum crash counts of 3 or 10, and dropping the year all give 81–82, so those settings matter little. Dropping remoteness cuts the overlap to 53 and k falls from 21 to 8, so remoteness must stay in the reference. In V6, against its own baseline, the same variants kept 95–100 sites and 61 without remoteness. The variants have not yet been re-run with the road-user adjustment inside each.
+- **Motorcycle routes.** Under the V6 road-setting ranking, the top-ranked links were largely recreational motorcycle routes: 26% of the top-20 links' crashes involved a motorcycle (crash-weighted), against 12% statewide. The V7 road-user adjustment (§5.3) lowers this to 17%, so the adjusted list is less dominated by motorcycle routes.
 
 ### 5.6 V7 SHAP explanation of shortlisted sites
 
@@ -499,11 +499,11 @@ From the notebook's Phase 4 and Phase 6 tables:
 ## 10. Reproducibility
 
 - **Seed:** `SEED = 42` for every split, sample, model and permutation.
-- **Versions:** scikit-learn 1.9.1, mlxtend 0.25.0, pandas 3.1.1, NumPy 2.5.5 (full list in `Traffic release manifest V6.json`).
+- **Versions:** scikit-learn 1.9.1, mlxtend 0.25.0, pandas 3.1.1, NumPy 2.5.5 (full list in `Traffic release manifest V7.json` and `requirements.txt`).
 - **Recorded in the manifest:** model years, fatal thresholds (gradient boosting 0.0437, logistic regression 0.0563), site-screening ρ and k, and snap distances.
-- **Results exported to `Tableau data V6/`:**
+- **Results exported to `Tableau data V7/`:**
   - **Model results:** `result_model_summary`, `result_model_by_year`, `result_model_confusion`, `result_model_precision_recall`, `result_model_permutation_importance`.
-  - **Other model outputs:** `result_adjusted_odds`, `result_site_screening`, `result_site_persistence`, `result_hotspots`, `result_association_rules`.
+  - **Other model outputs:** `result_adjusted_odds`, `result_site_screening`, `result_site_persistence`, `result_hotspots`, `result_hotspot_factor_profile`, `result_association_rules`, and the V7 SHAP tables `result_shap_field_importance`, `result_hotspot_shap_profile`, `result_hotspot_shap_summary`, `result_hotspot_shap_levers`.
   - **Reliability experiments:** `result_model_bootstrap`, `result_model_seed_stability`, `result_model_feature_ablation`, `result_model_threshold_sensitivity`, `result_window_tolerance`, `result_site_sensitivity`, `result_rule_recurrence`.
 
 ---
@@ -536,14 +536,14 @@ The development experiments (E-series, the full log in [`Analytics_Methods.md`](
 |---|---|---|---|---|---|
 | E19 | Resampling improves fatal detection | Random Forest with and without SMOTENC (V5) | Fatal average precision | 0.088 → 0.081 | Rejected; no resampling |
 | E20 | Binary models in the stable window beat V5 | Both models on V5's test years 2023–2025 | Fatal average precision; precision at about 50% recall | 0.13 vs 0.091; 9–10% vs 5–6.5% | Supported |
-| E15 | Excess ranking persists better than count ranking | Rank sites in 2015–19, measure in 2020–24 | Later excess of the top 100 | Count −3; raw +50; shrunk +45 | Supported for excess; shrinkage helps magnitudes, not order |
-| E16 | Shrunk estimates are calibrated | Decile calibration and size bands | Slope, offset | Slope ≈ 1, offset 3–4 points | Reference needs site frequency |
+| E15 | Excess ranking persists better than count ranking | Rank sites in 2015–19, measure in 2020–24 | Later excess of the top 100 | V7 (road-user-adjusted): count +7; raw +54; shrunk +57. V6: count −3; raw +50; shrunk +45 | Supported for excess; shrinkage helps magnitudes, not order |
+| E16 | Shrunk estimates are calibrated | Decile calibration and size bands | Slope, offset | V7: slope 0.93, offset about 2 points. V6: slope ≈ 1, offset 3–4 points | Reference needs site frequency |
 | **R1** | Test metrics are precise enough to compare models | 500 paired bootstrap resamples of 2024 | 95% intervals; paired difference | Serious tight; fatal wide (average precision 0.09–0.15); difference ≈ 0 | The models are equivalent; report intervals |
 | **R2** | Results don't depend on the seed | Five boosting seeds | Spread of ROC AUC and average precision | Fatal average precision 0.121–0.135 | Stable |
 | **R3** | Unit counts and crash description carry signal; inputs known before a crash have weak power | Feature-group ablation | Fatal average precision, ROC AUC | 0.118 → 0.089 (no units), 0.082 (no description), 0.051 (road, time and environment only) | Supported; prediction before a crash is only weakly feasible |
 | **R4** | The alert trade-off is smooth | Recall targets 0.3–0.7 on 2023, applied to 2024 | Precision, recall, false alerts per correct alert | 14–16% precision at 30% recall down to about 6% at 70% | Smooth; no good operating point |
 | **R5** | The stable window isn't an artefact of the tolerance | Tolerances 2–5 points | Window years | 3–5 points → 2020–2024; 2 points → 2023–2024 | Robust at ≥3 points |
-| **R6** | The site list is robust to analyst choices | Vary snapping, minimum crashes and strata | Top-100 overlap; k | 95–100 shared; remoteness removed → 61 | Robust; remoteness essential |
+| **R6** | The site list is robust to analyst choices | Vary snapping, minimum crashes and strata | Top-100 overlap; k | V7: road-setting variants share 81–82 of the adjusted top 100; remoteness removed → 53. V6: 95–100; remoteness removed → 61 | Robust to snapping, minimums and year; remoteness essential; re-run with the adjustment inside each variant is planned |
 | **R7** | The association rules recur | Apriori on 2020–22 against 2023–24 | Shared rules; lift correlation | 125 shared; 11 of the top 12; r = 0.88 | Stable |
 
 ### 11.3 How the metrics enter the experiments
@@ -560,7 +560,8 @@ The development experiments (E-series, the full log in [`Analytics_Methods.md`](
 |---|---|---|
 | Rolling-origin evaluation | Stability across several test years | When a further complete stable-window year is released |
 | Site frequency in the screening strata | Fix the calibration offset (E16) | Next screening revision |
-| Road-user-adjusted screening | Separate motorcycle-route sites from road-design sites (E18) | Next screening revision |
+| ~~Road-user-adjusted screening~~ — **done in V7** | Separate motorcycle-route sites from road-design sites (E18) | Done 3 Dec 2026 (§5.3) |
+| R6 with the road-user adjustment inside each variant | Test the robustness of the V7 ranking itself | Next screening revision |
 | Rule redundancy filter | Reduce near-duplicate rules | Next rules revision |
 | Rainfall join and its sensitivity to month vs candidate-day matching | Test whether wetter-than-usual months change counts or severity | When rainfall data is obtained |
 | Exposure-adjusted rates | Risk per person or vehicle-kilometre | When ABS population or traffic volumes are added |

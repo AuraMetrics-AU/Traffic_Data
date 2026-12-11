@@ -9,7 +9,6 @@ This project analyses Queensland road-crash records. V7 adds a road-user-adjuste
 ## Project files
 
 - [`Traffic_Incidents_V7.ipynb`](Traffic_Incidents_V7.ipynb) — main analysis notebook, in CRISP-ML(Q) order. Run it from the project directory.
-- [`Traffic_Incidents_V6.ipynb`](Traffic_Incidents_V6.ipynb) — the previous release, kept for comparison.
 - [`Traffic_Incidents.ipynb`](Traffic_Incidents.ipynb) — the team's original Google Colab pilot notebook (Random Forest with SMOTE, K-Means and Apriori). Its results are the pilot evidence in the model-selection write-ups.
 - Helper modules, kept beside the notebook:
   - [`traffic_location_recovery.py`](traffic_location_recovery.py) — location recovery (cached).
@@ -30,7 +29,7 @@ This project analyses Queensland road-crash records. V7 adds a road-user-adjuste
 - [`Assignment-02/`](Assignment-02/) — the AT2 team report and presentation, plus the methodology section, slides and suggested risk matrix drafted for them. Course material and saved Canvas pages are kept local and git-ignored.
 - [`Queensland Traffic V7.twbx`](Queensland%20Traffic%20V7.twbx) — packaged Tableau workbook, including the hotspot factor profile. [`Queensland Traffic V7.twb`](Queensland%20Traffic%20V7.twb) is the same workbook linked to the files in `Tableau data V7/`, which must stay beside it. `Queensland Traffic V7 (direct extract).twbx` is a fallback that connects straight to the extracts.
 - [`build_tableau_workbook_v7.py`](build_tableau_workbook_v7.py) — rebuilds the V7 workbook files from `Tableau data V7/` (needs `tableauhyperapi`).
-- [`Archive/`](Archive/) — earlier analysis versions: V2–V4, the full V5 release in `Archive/V5/`, and the pre-review V5 snapshot in `Archive/V5 before review/`.
+- [`Archive/`](Archive/) — earlier analysis versions: V2–V4, the full V5 release in `Archive/V5/`, the pre-review V5 snapshot in `Archive/V5 before review/`, and the full V6 release (notebook, tables, workbook, maps, manifest and builder) in `Archive/V6/`.
 
 ## Reproduce the analysis
 

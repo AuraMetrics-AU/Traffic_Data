@@ -77,7 +77,7 @@
 | 1 | **RK-18** Model results misused for operational decisions | 15 critical | 5 medium | Wrong targeting of enforcement or resources, and loss of trust |
 | 2 | **RK-17** Results read as risk although no exposure data is used | 16 critical | 8 medium | Busy places and groups wrongly labelled dangerous |
 | 3 | **RK-21** Key-person dependency | 16 critical | 8 medium | One person holds the knowledge of the pipeline and methods |
-| 4 | **RK-09** Tableau builder out of step with V6 exports | 15 critical | 3 low | The primary user product can't be refreshed |
+| 4 | **RK-09** Tableau builder out of step with the notebook's exports | 15 critical | 3 low | The primary user product can't be refreshed |
 | 5 | **RK-27** Stigmatising areas or communities | 12 high | 6 medium | Electorate and council comparisons are politically sensitive |
 | 6 | **RK-01 / RK-02** Source format or severity-grading changes | 12 high | 6 medium | Silent invalidation of trends and models |
 | 7 | **RK-30** Public or media misinterpretation | 12 high | 6 medium | Reputational and community harm |
@@ -98,7 +98,7 @@ Columns:
 |---|---|---|---|---|---|---|---|---|---|---|
 | RK-07 | Package or Python updates change behaviour → results or runs break | 3 | 3 | 9 | Reduce | Versions recorded in the manifest; lockfile and Docker image (T3, T11); pin before each release | Rebuild the environment from the manifest versions; roll back to the previous release | Run failure or changed numbers on an unchanged-data rerun | Data engineer | 3 |
 | RK-08 | Notebook relies on kernel state and run order → out-of-order execution errors | 3 | 2 | 6 | Reduce | Release runs are always top to bottom, headless; heavy logic moved to modules; pytest on modules (T3) | Restart the kernel and run all | NameError or stale variable during interactive work | Data scientist | 2 |
-| RK-09 | Tableau builder out of step with the notebook's exports → dashboards can't be built *(V6 builder delivered 27 Nov 2026; the risk recurs whenever export layouts change)* | 5 | 3 | 15 | Reduce | Builder updated for V6 (T2, M2 done); its field-reference checks catch mismatches; rebuild the workbook in every release run | Publish the V6 CSVs and Esri page while the workbook is fixed | Builder error on a V6 run | Data engineer | 3 |
+| RK-09 | Tableau builder out of step with the notebook's exports → dashboards can't be built *(V6 builder delivered 27 Nov 2026 and V7 builder 11 Dec 2026; the risk recurs whenever export layouts change)* | 5 | 3 | 15 | Reduce | Builder updated for V7 (T2, M2 done); its field-reference checks catch mismatches; rebuild the workbook in every release run | Publish the release CSVs and Esri page while the workbook is fixed | Builder error on a release run | Data engineer | 3 |
 | RK-10 | Scratch tooling and caches live in `.cache/` → lost when the cache is cleared | 3 | 1 | 3 | Avoid | Move the builder and runner to `tools/` (T3); caches rebuild automatically | Recreate from Git history | `.cache/` deleted | Data engineer | 1 |
 
 ### 4.2 Data and data collection (D)

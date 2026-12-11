@@ -1,6 +1,6 @@
 # Data engineering — Queensland road crash analysis
 
-*Covers the data work behind `Traffic_Incidents_V6.ipynb` (27 November 2026), including the V5 steps V6 inherits. Each section says where the step runs: a notebook section or one of the three helper modules. The notebook follows the six CRISP-ML(Q) phases, and most of this document belongs to **Phase 2 · Data preparation and quality assurance**. Feature preparation for the models is in Phase 3, and the export and release steps are in Phase 5.*
+*Covers the data work behind `Traffic_Incidents_V7.ipynb`. The data work was built in V6 (27 November 2026), including the V5 steps V6 inherits, and V7 (3–5 December 2026) runs it unchanged: its cleaned crash file matches V6 except for the last floating-point digit of 11 coordinates. V7 adds one derived field, the road-user group (§8). Each section says where the step runs: a notebook section or one of the four helper modules. The notebook follows the six CRISP-ML(Q) phases, and most of this document belongs to **Phase 2 · Data preparation and quality assurance**. Feature preparation for the models is in Phase 3, and the export and release steps are in Phase 5.*
 
 ---
 
@@ -244,6 +244,7 @@ The network is cached (`.cache/road_network_<digest>.pkl`, about 10 s to rebuild
 | Time band | Night = 22:00–04:59 (`night_hours`); weekend = Saturday or Sunday. Combined into four time-of-week levels for the odds model. |
 | Involvement flags (V6) | From `Count_Unit_*` > 0: pedestrian, bicycle, motorcycle/moped, truck, bus, car. Single vehicle = exactly one vehicle unit and no pedestrian. Two or more vehicles = vehicle units ≥ 2. |
 | Crash type (V6) | One mutually exclusive type per crash, first match in this order: pedestrian struck; single car; two or more cars only; car + motorcycle; car + bicycle; car + truck; car + bus; car + other vehicle; motorcycle, no car; bicycle, no car; truck or bus, no car; other. Cars are in 91% of injury crashes, so a car flag alone is uninformative. |
+| Road-user group (V7) | One mutually exclusive group per crash from the unit counts, first match in this order: pedestrian/cyclist, motorcycle/moped, truck/bus, car/other unit, no classifiable unit type, unit type not recorded. Used by the road-user-adjusted site screen (`traffic_hotspot_profiles.py`). |
 | Seasonal index (V6) | Injury crashes per day: monthly counts divided by the actual days in that month and year, then indexed to that year's mean (= 100) |
 | Council area label | Normalised council name (§6.1), title-cased, for the funnel plots |
 | Point key | Latitude and longitude rounded to 6 decimals, for distinct-point counts per site |
@@ -293,18 +294,18 @@ These are the techniques behind the reported shares and comparisons.
 
 | Output | Content | Size |
 |---|---|---|
-| `Road crash locations - cleaned V6.csv` | All 415,407 crashes, 53 source columns plus 47 method, evidence and reconciled columns (appendix) | 264 MB, 100 columns |
-| `Traffic location and suburb reconciliation V6.csv` | Every crash eligible for a public-layer lookup, its outcome and remaining gaps | 877 rows |
-| `Traffic casualty restraint and crash context V6.csv` | One row per year × police region. Prefixed blocks from each source: `casualty_`, `seatbelt_`, `bicycle_helmet_`, `motorcycle_helmet_`, `driver_`, `factor_`, `weather_`, plus `Complete_Year_in_Locations`. Zero = reported with none; blank = group not in the source. | 186 rows, 169 columns |
-| `Tableau data V6/` | 27 tables. `crashes.csv` (415,407 rows, 57 readable fields, including the stable-window flag and road site), the five grouped sources with aligned names and injury/serious/fatal count columns, and 21 result tables | — |
-| `Queensland Traffic V6 - Esri Maps.html` | Four Folium/Esri map views in one tabbed page | 1.8 MB |
-| `Traffic release manifest V6.json` | Inputs, the three helper modules, exports and analysis exports, each with size and SHA-256. Also package versions, seed, recording breaks, stable window, model years and thresholds, and site-screening constants. | — |
+| `Road crash locations - cleaned V7.csv` | All 415,407 crashes, 53 source columns plus 47 method, evidence and reconciled columns (appendix) | 264 MB, 100 columns |
+| `Traffic location and suburb reconciliation V7.csv` | Every crash eligible for a public-layer lookup, its outcome and remaining gaps | 877 rows |
+| `Traffic casualty restraint and crash context V7.csv` | One row per year × police region. Prefixed blocks from each source: `casualty_`, `seatbelt_`, `bicycle_helmet_`, `motorcycle_helmet_`, `driver_`, `factor_`, `weather_`, plus `Complete_Year_in_Locations`. Zero = reported with none; blank = group not in the source. | 186 rows, 169 columns |
+| `Tableau data V7/` | 40 tables. `crashes.csv` (415,407 rows, 57 readable fields, including the stable-window flag and road site), the five grouped sources with aligned names and injury/serious/fatal count columns, and 34 result tables, including the V7 factor profile and four SHAP tables. `Extracts/` holds the matching `.hyper` files. | 302 MB (CSV) |
+| `Queensland Traffic V7 - Esri Maps.html` | Four Folium/Esri map views in one tabbed page | 1.8 MB |
+| `Traffic release manifest V7.json` | Inputs, the four helper modules, exports and analysis exports, each with size and SHA-256. Also package versions, seed, recording breaks, stable window, model years and thresholds, and site-screening constants. | — |
 
 **Tableau shaping.**
 - Ordered categories get a position prefix (`1 · Major Cities`, `01 · Jan`) so they sort correctly without manual sorting.
 - Count fields are ready to sum.
 - Each result table carries its period in a column.
-- `build_tableau_workbook.py` packages the V6 tables into `Queensland Traffic V6.twbx` and writes the linked `Queensland Traffic V6.twb`.
+- `build_tableau_workbook_v7.py` packages the V7 tables into `Queensland Traffic V7.twbx` and writes the linked `Queensland Traffic V7.twb`. The V6 builder and workbook are in `Archive/V6/`.
 
 ---
 
@@ -312,14 +313,15 @@ These are the techniques behind the reported shares and comparisons.
 
 | Component | Role |
 |---|---|
-| `Traffic_Incidents_V6.ipynb` | The analysis, in CRISP-ML(Q) order. Every code cell is preceded by **In this cell** and followed by **What this achieved**. Runs top to bottom in about a minute with warm caches. |
+| `Traffic_Incidents_V7.ipynb` | The analysis, in CRISP-ML(Q) order. Every code cell is preceded by **In this cell** and followed by **What this achieved**. Runs top to bottom in about a minute with warm caches. |
 | `traffic_spatial_lookup.py` | Public-layer helpers (road names, junction and corridor tests, G-NAF lookups, polygon lookups). Also a stand-alone CLI. |
 | `traffic_location_recovery.py` | §6 end to end: `recover_locations(raw, spatial_dir, seed, cache_dir)` returns the cleaned table, audit and validation tables |
 | `traffic_road_sites.py` | §7: `load_network()`, `assign_sites()`, labels and geometry for maps |
+| `traffic_hotspot_profiles.py` | V7: road-user groups and adjusted expectations, per-site factor profiles, exact SHAP values (`Model_Engineering.md` §5.3, §5.6); tested in `tests/` |
 | `.cache/` (git-ignored) | `location_recovery_<digest>.pkl` and `road_network_<digest>.pkl`. The keys hash the crash data, the spatial layers and the module source, so any change triggers a rebuild. Safe to delete; the cold run adds about 40 s. |
 | `.cache/build_v6/` | The script that assembled V6 from V5 and the executor used to run it (`jupyter_client`; `nbconvert` is not installed). Scratch tooling. Move it out of `.cache/` if it should be kept. |
 
-**Environment.** Python 3.14.4, pandas 3.1.1, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.9.1, Shapely 2.2.0, PyProj 3.8.0, pyshp 3.1.9, ijson 3.6.0, PyArrow 26.0.1, Matplotlib 3.11.2, Folium 1.0.0, mlxtend 0.25.0. `imbalanced-learn` was dropped in V6.
+**Environment.** Python 3.14.4, pandas 3.1.1, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.9.1, Shapely 2.2.0, PyProj 3.8.0, pyshp 3.1.9, ijson 3.6.0, PyArrow 26.0.1, Matplotlib 3.11.2, Folium 1.0.0, mlxtend 0.25.0. `imbalanced-learn` was dropped in V6. `requirements.txt` (V7) pins these versions.
 
 ---
 
@@ -328,7 +330,7 @@ These are the techniques behind the reported shares and comparisons.
 - **Unresolved locations.** 471 crashes still lack coordinates, and 443 of those also lack a suburb. They are excluded from maps and site screening.
 - **No exposure data.** There are no traffic volumes, kilometres travelled or population, so all comparisons are shares or counts, not risk.
   - SA2 and LGA codes are ready to join to ABS population estimates.
-  - The site screening would benefit from traffic volumes. Without them, busy sites sit 3–4 points below their stratum's expected share.
+  - The site screening would benefit from traffic volumes. Without them, busy sites sit below their stratum's expected share, so shrunk estimates read about 2 points high after the V7 road-user adjustment (3–4 points before it).
 - **Cause of the severity drift.** Unconfirmed. It should be checked with the data custodian before the stable window is extended or the 3-point tolerance changed.
 - **Unchecked labels.** Recorded police region and suburb have not yet been cross-checked against the polygon assignments for all observed points.
 - **Rainfall (next).** The BoM file in the project is only the station list. Joining rainfall needs actual rainfall values:

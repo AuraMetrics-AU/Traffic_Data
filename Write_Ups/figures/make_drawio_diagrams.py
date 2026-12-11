@@ -85,7 +85,7 @@ class Diagram:
 # ---------------------------------------------------------------------------------------------
 def architecture():
     d = Diagram('analytical_system_architecture', 2020, 1200)
-    d.text('Analytical system architecture — Queensland road crash analysis (V6)', 20, 10, 1200, 34, font=22,
+    d.text('Analytical system architecture — Queensland road crash analysis (V7)', 20, 10, 1200, 34, font=22,
            colour=INK, bold=True, align='left')
     d.text('Batch analytics pipeline orchestrated by one Jupyter notebook in CRISP-ML(Q) order. Solid boxes are '
            'built; dashed boxes are planned. Labels under the arrows name the interface between layers.',
@@ -110,14 +110,14 @@ def architecture():
             ('Road-site network<br><i>traffic_road_sites.py</i><br>513k links · 251k junctions', False)]),
         ('4 · Analytics and modelling', '#76518f', '#f3eef6', [
             ('Descriptive and comparative<br>analytics (Phase 2)', False),
-            ('Road-site screening<br>empirical-Bayes excess', False),
+            ('Road-site screening, road-user<br>adjustment, SHAP profiles<br><i>traffic_hotspot_profiles.py</i>', False),
             ('Severity models and<br>adjusted odds (Phase 3)', False),
             ('Association rules<br>Apriori', False),
             ('Evaluation and reliability<br>R1–R7 (Phase 4)', False)]),
         ('5 · Data products', '#a64d25', '#f8efea', [
             ('Cleaned crash table<br>reconciliation · context CSVs', False),
-            ('Tableau data V6<br>35 tables', False),
-            ('Tableau workbook<br><i>build_tableau_workbook.py</i>', False),
+            ('Tableau data V7<br>40 tables', False),
+            ('Tableau workbook<br><i>build_tableau_workbook_v7.py</i>', False),
             ('Esri map page<br>4 interactive maps', False),
             ('Release manifest ·<br>documentation set', False)]),
         ('6 · Users and decisions', '#3d7a4a', '#edf4ee', [
@@ -160,7 +160,7 @@ def architecture():
     band_y = top + lane_h + 62
     band = d.lane('Control and governance (spans every layer)', 20, band_y, 5 * step + lane_w, 130, '#607d8b',
                   '#eef2f5')
-    for i, label in enumerate(['Orchestrator<br>Traffic_Incidents_V6.ipynb<br>CRISP-ML(Q) phases 1–6',
+    for i, label in enumerate(['Orchestrator<br>Traffic_Incidents_V7.ipynb<br>CRISP-ML(Q) phases 1–6',
                                'In-run assertions<br>tallies · preservation · totals',
                                'Reproducibility<br>seed 42 · pinned versions · manifest',
                                'Release process<br>branch · cold run · review · tag',
@@ -244,7 +244,7 @@ def goals():
 # ---------------------------------------------------------------------------------------------
 def implementation():
     d = Diagram('implementation_components', 1820, 800)
-    d.text('Implementation components and data flow (V6)', 20, 10, 900, 34, font=22, colour=INK, bold=True,
+    d.text('Implementation components and data flow (V7)', 20, 10, 900, 34, font=22, colour=INK, bold=True,
            align='left')
     d.text('The notebook runs the CRISP-ML(Q) phases in order and calls modules for heavy geospatial work. Caches '
            'are content-keyed; every output is written atomically and fingerprinted in the manifest.',
@@ -259,7 +259,7 @@ def implementation():
     s_rain = d.box('Rainfall amounts (planned)', 15, 470, 230, 50, stroke='#4a729b', dashed=True, parent=src,
                    font_colour=MUTED)
 
-    nb = d.lane('Traffic_Incidents_V6.ipynb — orchestrator (kernel state shared between cells)', 330, 100, 1060,
+    nb = d.lane('Traffic_Incidents_V7.ipynb — orchestrator (kernel state shared between cells)', 330, 100, 1060,
                 240, '#142b3a', '#ffffff')
     phases = ['Phase 1<br>Load, profile,<br>key audit', 'Phase 2<br>Recovery, tallies,<br>recording and severity-'
               'mix checks, exploration', 'Phase 3<br>Severity models,<br>site screening,<br>rules, adjusted odds',
@@ -271,7 +271,7 @@ def implementation():
     for a_, b_ in zip(phase_cells, phase_cells[1:]):
         d.edge(a_, b_, colour='#607d8b', exit_=(1, 0.5), entry=(0, 0.5))
 
-    mods = d.lane('Python modules', 330, 400, 545, 190, '#007c82', '#eaf5f5')
+    mods = d.lane('Python modules', 330, 400, 720, 190, '#007c82', '#eaf5f5')
     module_x = [15 + i * (phase_w + phase_gap) for i in range(4)]
     m_spa = d.box('traffic_spatial_lookup.py<br>road · junction · G-NAF ·<br>polygon helpers · CLI', module_x[0], 60,
                   phase_w + 10, 100, stroke='#007c82', parent=mods, font=11)
@@ -279,18 +279,20 @@ def implementation():
                   stroke='#007c82', parent=mods, font=11)
     m_sit = d.box('traffic_road_sites.py<br>load_network()<br>assign_sites()', module_x[2], 60, phase_w, 100,
                   stroke='#007c82', parent=mods, font=11)
+    m_hot = d.box('traffic_hotspot_<br>profiles.py (V7)<br>road-user adjustment<br>· SHAP values', module_x[3], 60,
+                  phase_w, 100, stroke='#007c82', parent=mods, font=11)
     m_wea = d.box('traffic_weather.py (planned)<br>rainfall join', 345 + module_x[1], 625, phase_w + 30, 50,
                   stroke='#007c82', dashed=True, font=11, font_colour=MUTED)
-    cache = d.box('.cache/<br>location_recovery_&lt;key&gt;.pkl<br>road_network_&lt;key&gt;.pkl', 930, 440, 300,
+    cache = d.box('.cache/<br>location_recovery_&lt;key&gt;.pkl<br>road_network_&lt;key&gt;.pkl', 1110, 440, 300,
                   110, fill='#f6f1e6', stroke='#8a6d1f')
 
     out = d.lane('Outputs', 1510, 100, 290, 560, '#a64d25', '#f8efea')
-    d.box('Cleaned · reconciliation ·<br>context CSVs (V6)', 15, 55, 260, 66, stroke='#a64d25', parent=out)
-    o_tab = d.box('Tableau data V6/<br>35 tables', 15, 135, 260, 60, stroke='#a64d25', parent=out)
-    o_wb = d.box('build_tableau_workbook.py<br>→ V6 .twbx and linked .twb', 15, 215, 260, 66, stroke='#a64d25',
+    d.box('Cleaned · reconciliation ·<br>context CSVs (V7)', 15, 55, 260, 66, stroke='#a64d25', parent=out)
+    o_tab = d.box('Tableau data V7/<br>40 tables', 15, 135, 260, 60, stroke='#a64d25', parent=out)
+    o_wb = d.box('build_tableau_workbook_v7.py<br>→ V7 .twbx and linked .twb', 15, 215, 260, 66, stroke='#a64d25',
                  parent=out)
-    d.box('Queensland Traffic V6 -<br>Esri Maps.html', 15, 300, 260, 60, stroke='#a64d25', parent=out)
-    d.box('Traffic release manifest V6.json<br>SHA-256 · versions · constants', 15, 380, 260, 66, stroke='#a64d25',
+    d.box('Queensland Traffic V7 -<br>Esri Maps.html', 15, 300, 260, 60, stroke='#a64d25', parent=out)
+    d.box('Traffic release manifest V7.json<br>SHA-256 · versions · constants', 15, 380, 260, 66, stroke='#a64d25',
           parent=out)
     d.box('Design documents (.md)<br>+ draw.io diagrams', 15, 466, 260, 60, stroke='#a64d25', parent=out)
 
@@ -301,7 +303,8 @@ def implementation():
     d.edge(m_spa, m_rec, 'imports', exit_=(1, 0.5), entry=(0, 0.5))
     d.edge(phase_cells[1], m_rec, 'call / return', both=True, exit_=(0.55, 1), entry=(0.5, 0))
     d.edge(phase_cells[2], m_sit, 'call / return', both=True, exit_=(0.5, 1), entry=(0.5, 0))
-    d.edge(m_sit, cache, 'pickle', both=True, exit_=(1, 0.3), entry=(0, 0.3))
+    d.edge(m_sit, cache, 'pickle', both=True, exit_=(0.7, 1), entry=(0.6, 1))
+    d.edge(phase_cells[2], m_hot, '', both=True, exit_=(0.85, 1), entry=(0.5, 0))
     d.edge(m_rec, cache, '', both=True, exit_=(0.5, 1), entry=(0.3, 1))
     d.edge(nb, out, 'Phase 5<br>atomic writes', colour='#a64d25', width=3, exit_=(1, 0.5), entry=(0, 0.215))
     d.edge(o_tab, o_wb, '.hyper')
@@ -375,7 +378,7 @@ WORKSTREAMS = {'Governance': '#3d7a4a', 'Engineering': '#8a6d1f', 'Data': '#4a72
 # (id, task, workstream, first column, last column) — columns index WEEKS (3 is the break)
 GANTT_TASKS = [
     ('T1', 'Confirm objectives and acceptance criteria', 'Governance', 0, 1),
-    ('T2', 'V6 Tableau workbook and README', 'Release', 0, 1),
+    ('T2', 'Tableau workbook and README (V6, V7 built)', 'Release', 0, 1),
     ('T3', 'Engineering hardening (lockfile, pytest, tools/)', 'Engineering', 1, 2),
     ('T4', 'Rule redundancy filter; label cross-check', 'Analytics', 2, 2),
     ('T5', 'Rainfall source, registration, download', 'Data', 0, 5),
@@ -385,24 +388,24 @@ GANTT_TASKS = [
     ('T9', 'Traffic volumes (AADT) acquisition and join', 'Data', 7, 8),
     ('T10', 'Safety performance function screening', 'Analytics', 8, 9),
     ('T11', 'Docker image and scheduled run', 'Engineering', 9, 9),
-    ('T12', 'V7 release run, review gates, publish', 'Release', 10, 10),
+    ('T12', 'V8 release run, review gates, publish', 'Release', 10, 10),
     ('T13', 'Operational-use decision workshop', 'Governance', 11, 11),
     ('T14', 'Contingency buffer', 'Governance', 12, 12),
 ]
 # (id, label, column) — milestone at the end of that column
-GANTT_MILESTONES = [('M2', 'V6 workbook + README', 1), ('M3', 'Objectives signed off', 1),
+GANTT_MILESTONES = [('M2', 'Workbook + README', 1), ('M3', 'Objectives signed off', 1),
                     ('M4', 'Hardening done', 2), ('M5', 'Rainfall integrated', 6),
-                    ('M6', 'Exposure-adjusted screening', 9), ('M7', 'V7 released', 10),
+                    ('M6', 'Exposure-adjusted screening', 9), ('M7', 'V8 released', 10),
                     ('M8', 'Model-use decision', 11), ('M9', 'Project close', 12)]
 
 
 def gantt():
     label_w, col_w, row_h, top = 420, 108, 34, 150
     d = Diagram('timeline_gantt', label_w + len(WEEKS) * col_w + 60, top + (len(GANTT_TASKS) + 4) * row_h + 170)
-    d.text('Timeline — remaining work after M1 (V6 complete, 27 Nov 2026)', 20, 10, 1200, 34, font=22, colour=INK,
+    d.text('Timeline — remaining work (V6 complete 27 Nov; V7 complete 11 Dec 2026)', 20, 10, 1200, 34, font=22, colour=INK,
            bold=True, align='left')
     d.text('Completed: M0 data acquired (17 Nov) · V2–V5 iterations (19–20 Nov) · M1 V6 analysis and documentation '
-           '(27 Nov). Bars show planned weeks; diamonds mark milestones at week end; the shaded column is the '
+           '(27 Nov) · V7 road-user adjustment, SHAP and workbook (3–11 Dec). Bars show planned weeks; diamonds mark milestones at week end; the shaded column is the '
            'Christmas–New Year break.', 20, 44, 1600, 40, font=13, align='left')
     for c, week in enumerate(WEEKS):
         x = 20 + label_w + c * col_w

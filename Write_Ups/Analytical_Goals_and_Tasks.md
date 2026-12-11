@@ -1,6 +1,6 @@
 # Analytical goals and tasks — Queensland road crash analysis
 
-*Translates the project's business objectives into analytical goals, and each goal into specific analytical tasks. For every task: the method, the data, where it runs, the result so far, and how it is evaluated. State as of 27 November 2026 (V6). The methods are detailed in [`Analytics_Methods.md`](Analytics_Methods.md) and [`Model_Engineering.md`](Model_Engineering.md).*
+*Translates the project's business objectives into analytical goals, and each goal into specific analytical tasks. For every task: the method, the data, where it runs, the result so far, and how it is evaluated. State as of 11 December 2026 (V7). The methods are detailed in [`Analytics_Methods.md`](Analytics_Methods.md) and [`Model_Engineering.md`](Model_Engineering.md).*
 
 > **Status of the business objectives.** Phase 1 of the notebook leaves the operational user and decision open. The objectives below come from the notebook's stated goal ("describe the circumstances and outcomes of recorded Queensland crashes and identify patterns worth testing further") and its *Practical use cases* section. They should be confirmed with stakeholders (Implementation activity A12).
 
@@ -55,8 +55,8 @@ Road authorities need a defensible shortlist of locations and crash types where 
 
 | Task | Method | Data | Where | Result | Evaluation |
 |---|---|---|---|---|---|
-| **AT1.1.1** Build a junction and link network, assign crashes to sites, and rank sites by excess serious crashes | Road network from Roads and Tracks; snapping; indirect standardisation by year × site type × speed × remoteness; beta-binomial empirical-Bayes shrinkage | Observed injury crashes 2015–2024; roads layer | `traffic_road_sites.py`; Phase 3 "Screen road sites…" | 5,645 ranked sites. Top: Beechmont Rd (Advancetown), Mt Mee Rd, Mulgrave Rd / Florence St (Cairns). Top links largely motorcycle routes. | Site assignment rate (99.3%); k = 21.4 |
-| **AT1.1.2** Test whether the ranking persists and is robust | Two-period test (2015–19 → 2020–24); decile calibration; sensitivity to snapping, minimums and strata | Same | Phase 3 persistence; Phase 4 R6 | Count ranking kept no excess (−3); excess ranking kept +45–50; top-100 overlap 95–100 under variants | E15, E16, R6 |
+| **AT1.1.1** Build a junction and link network, assign crashes to sites, and rank sites by excess serious crashes | Road network from Roads and Tracks; snapping; indirect standardisation by year × site type × speed × remoteness; beta-binomial empirical-Bayes shrinkage | Observed injury crashes 2015–2024; roads layer | `traffic_road_sites.py`; Phase 3 "Screen road sites…" | 5,645 ranked sites. V7 ranks on a road-user-adjusted expectation: top Beechmont Rd (Advancetown), Mulgrave Rd / Florence St (Cairns), Beaudesert–Nerang Rd. The motorcycle share of the top-20 links falls from 26% (V6 setting-only ranking) to 17%, against 12% statewide. A factor profile and SHAP explanation describe each shortlisted site. | Site assignment rate (99.3%); k = 23.1 adjusted (21.4 setting-only) |
+| **AT1.1.2** Test whether the ranking persists and is robust | Two-period test (2015–19 → 2020–24); decile calibration; sensitivity to snapping, minimums and strata | Same | Phase 3 persistence; Phase 4 R6 | Count ranking kept almost no excess (+7); adjusted excess ranking kept +54–57; setting-only variants share 81–82 of the adjusted top 100 (53 without remoteness) | E15, E16, R6 |
 
 #### AG1.2 Identify crash movements and road settings most associated with fatal and serious outcomes
 *Diagnostic · Phase 2–3*
@@ -142,7 +142,7 @@ Findings are only useful if users can trust them and reach them.
 
 | Task | Method | Data | Where | Result | Evaluation |
 |---|---|---|---|---|---|
-| **AT5.2.1** Export analysis tables, maps and manifest | Tableau-ready tables; Folium/Esri page; SHA-256 manifest | All outputs | Phase 5 | 35 tables, 4 map views, manifest; V6 workbook (12 dashboards) as `.twbx` and linked `.twb`. | Export assertions; checksums |
+| **AT5.2.1** Export analysis tables, maps and manifest | Tableau-ready tables; Folium/Esri page; SHA-256 manifest | All outputs | Phase 5 | 40 tables, 4 map views, manifest; V7 workbook (14 dashboards, 66 sheets) as `.twbx` and linked `.twb`. | Export assertions; checksums |
 | **AT5.2.2** Document data, methods, models and design | Markdown documentation set | — | Repository root | 8 documents | Brief coverage maps in each document |
 
 ### BO6 — Understand weather and environment effects
@@ -169,7 +169,7 @@ Weather and lighting programmes (wet-weather surfacing, lighting upgrades, warni
 
 | BO | AG | AT | Methods doc | Notebook phase | Main exports | Experiments |
 |---|---|---|---|---|---|---|
-| BO1 | AG1.1 | AT1.1.1–2 | Model_Engineering §5 | 3–4 | `result_hotspots`, `result_site_screening`, `result_site_persistence`, `result_site_sensitivity` | E14–E18, R6 |
+| BO1 | AG1.1 | AT1.1.1–2 | Model_Engineering §5 | 3–4 | `result_hotspots`, `result_site_screening`, `result_site_persistence`, `result_site_sensitivity`, `result_hotspot_factor_profile`, `result_hotspot_shap_*` | E14–E18, R6 |
 | BO1 | AG1.2 | AT1.2.1–2 | Analytics_Methods §2.5; Model_Engineering §4 | 2–3 | `result_dca_codes`, `result_adjusted_odds`, `result_wet_dry_standardised` | E12 |
 | BO2 | AG2.1 | AT2.1.1–2 | Analytics_Methods §2.3–2.4 | 2 | `result_month_*`, `result_region_road_mix`, `result_area_funnel` | E10, E23 |
 | BO2 | AG2.2 | AT2.2.1–2 | Analytics_Methods §2.8 | 2 | `result_matched_odds`, `result_speed_severity_region_year` | E11 |
@@ -178,7 +178,7 @@ Weather and lighting programmes (wet-weather surfacing, lighting upgrades, warni
 | BO4 | AG4.1 | AT4.1.1–2 | Model_Engineering §3, §11 | 3–4 | `result_model_*` | E19, E20, R1, R2, R4 |
 | BO4 | AG4.2 | AT4.2.1 | Model_Engineering §11 | 4 | `result_model_feature_ablation` | R3 |
 | BO5 | AG5.1 | AT5.1.1–2 | Data_Engineering §3–6 | 2 | Cleaned and reconciliation CSVs, `result_severity_mix_by_year`, `result_window_tolerance` | E1–E7, R5 |
-| BO5 | AG5.2 | AT5.2.1–2 | Implementation_Design §10, §18 | 5–6 | `Tableau data V6/`, Esri page, manifest | — |
+| BO5 | AG5.2 | AT5.2.1–2 | Implementation_Design §10, §18 | 5–6 | `Tableau data V7/`, Esri page, manifest | — |
 | BO6 | AG6.1 | AT6.1.1 | Analytics_Methods §2.5, §2.7 | 2 | `result_wet_dry_standardised`, context flat file | — |
 | BO6 | AG6.2 | AT6.2.1 | Implementation_Design §16 | planned | planned | E22, E24 |
 

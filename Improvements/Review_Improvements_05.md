@@ -90,7 +90,7 @@ Tableau already covers a lot (47 sheets, including an every-crash point map, mon
 
 ## 7. Implementation status (V6)
 
-Items 1–5 of the priority list are implemented in [`Traffic_Incidents_V6.ipynb`](../Traffic_Incidents_V6.ipynb). The V5 notebook and its exports are unchanged.
+Items 1–5 of the priority list are implemented in [`Traffic_Incidents_V6.ipynb`](../Archive/V6/Traffic_Incidents_V6.ipynb) (now archived; V7 builds on it). The V5 notebook and its exports are unchanged.
 
 | # | Item | What V6 does | Main result |
 |---|---|---|---|

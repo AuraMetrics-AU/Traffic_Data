@@ -1,6 +1,6 @@
 # Data and resources — Queensland road crash analysis
 
-*Describes the data used by the project: its sources, attributes, volumes and quality. Also covers the computing, software and people resources, and the plan for collecting and refreshing data, including the sources still to obtain. State as of 27 November 2026 (V6). The preparation steps applied to this data are in [`Data_Engineering.md`](Data_Engineering.md).*
+*Describes the data used by the project: its sources, attributes, volumes and quality. Also covers the computing, software and people resources, and the plan for collecting and refreshing data, including the sources still to obtain. State as of 11 December 2026 (V7). V7 uses the same sources as V6. The preparation steps applied to this data are in [`Data_Engineering.md`](Data_Engineering.md).*
 
 ---
 
@@ -114,8 +114,8 @@ Coordinates are WGS84 longitude/latitude in the sources. Distance work projects 
 |---|---|---|
 | `ML Model Cheat Sheet.xlsx` | Model families, metrics, deployment strategies, definitions | Framework for model selection and evaluation (`Model_Engineering.md`) |
 | `Bureau of Meteorology Rainfall QLD.csv` | 4,028 rainfall stations: site number, name, latitude, longitude, start and end month, years of record, % complete, AWS flag. 848 open for all of 2001–2025, of which 560 are ≥90% complete. | Station metadata for the planned rainfall join (§7) |
-| `Archive/` | V2–V5 notebooks, exports and workbooks | Version history, method comparisons |
-| Tableau workbook and Esri map pages (V5) | Published visual products | Reference for V6 outputs |
+| `Archive/` | V2–V6 notebooks, exports and workbooks (V5 and V6 in their own folders) | Version history, method comparisons |
+| Tableau workbooks and Esri map pages (V5, V6) | Published visual products, archived | Reference for V7 outputs |
 
 ---
 
@@ -123,12 +123,13 @@ Coordinates are WGS84 longitude/latitude in the sources. Distance work projects 
 
 | Output | Rows × columns | Size | Content |
 |---|---|---|---|
-| `Road crash locations - cleaned V6.csv` | 415,407 × 100 | 253 MiB (264 MB) | Source plus 47 recovery, evidence and reconciled fields |
-| `Traffic location and suburb reconciliation V6.csv` | 877 × 53 | 0.3 MB | Crashes eligible for public lookup, with outcomes |
-| `Traffic casualty restraint and crash context V6.csv` | 186 × 169 | 0.1 MB | Year × police region flat file |
-| `Tableau data V6/` | 35 tables; `crashes.csv` 415,407 × 57 | 243 MB | Tableau inputs and all result tables, including the reliability experiments |
-| `Queensland Traffic V6 - Esri Maps.html` | 4 map views | 1.8 MB | Interactive maps |
-| `Traffic release manifest V6.json` | — | 9 KB | Fingerprints and run constants |
+| `Road crash locations - cleaned V7.csv` | 415,407 × 100 | 253 MiB (264 MB) | Source plus 47 recovery, evidence and reconciled fields |
+| `Traffic location and suburb reconciliation V7.csv` | 877 × 53 | 0.3 MB | Crashes eligible for public lookup, with outcomes |
+| `Traffic casualty restraint and crash context V7.csv` | 186 × 169 | 0.1 MB | Year × police region flat file |
+| `Tableau data V7/` | 40 tables; `crashes.csv` 415,407 × 57 | 302 MB (CSV), plus `.hyper` extracts | Tableau inputs and all result tables, including the reliability experiments, the factor profile and the four SHAP tables |
+| `Queensland Traffic V7.twbx` | 14 dashboards, 66 sheets | 73 MB | Packaged Tableau workbook |
+| `Queensland Traffic V7 - Esri Maps.html` | 4 map views | 1.8 MB | Interactive maps |
+| `Traffic release manifest V7.json` | — | 12 KB | Fingerprints and run constants |
 | `.cache/` | 2 pickles | — | Location-recovery snapshot, road network |
 
 ---
