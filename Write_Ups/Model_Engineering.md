@@ -1,6 +1,6 @@
 # Model engineering — Queensland road crash analysis
 
-*Covers the models in `Traffic_Incidents_V6.ipynb` (27 November 2026): what each answers, which algorithm was chosen and why, the alternatives considered, how each is validated, and what limits it. The model register uses the headings of [`ML Model Cheat Sheet.xlsx`](../ML%20Model%20Cheat%20Sheet.xlsx): family, task, algorithm, metrics, advantages and disadvantages. The models sit in CRISP-ML(Q) **Phase 3 · Modelling** and **Phase 4 · Evaluation**. The data preparation behind them is in [`Data_Engineering.md`](Data_Engineering.md).*
+*Covers the models in `Traffic_Incidents_V7.ipynb` (30 November 2026): what each answers, which algorithm was chosen and why, the alternatives considered, how each is validated, and what limits it. The model register uses the headings of [`ML Model Cheat Sheet.xlsx`](../ML%20Model%20Cheat%20Sheet.xlsx): family, task, algorithm, metrics, advantages and disadvantages. The models sit in CRISP-ML(Q) **Phase 3 · Modelling** and **Phase 4 · Evaluation**. The data preparation behind them is in [`Data_Engineering.md`](Data_Engineering.md).*
 
 ---
 
@@ -30,7 +30,8 @@
 | Severity classifier (serious) | Supervised · tree-based and linear | Binary classification | `HistGradientBoostingClassifier`; `LogisticRegression` (L2) | How likely is a serious outcome, given the crash that occurred? | ROC AUC, average precision, Brier skill, reliability | Exploratory. Calibrated, but not ready for operational use. |
 | Severity classifier (fatal) | Same | Binary classification, rare class (1.9%) | Same, with a threshold set on the validation year | Which crashes are most likely fatal? | Average precision, precision and recall at threshold, false alerts | Exploratory. About 9 false alerts per correct one. |
 | Adjusted odds | Supervised · linear (inferential) | Binary regression | Unpenalised logistic regression with Wald 95% intervals | How is each road user or setting associated with a serious outcome, holding the others constant? | Odds ratios with intervals | In use for description |
-| Road-site screening | Probabilistic · empirical Bayes | Ranking and estimation | Beta-binomial excess over stratum expectation, with shrinkage | Which junctions and road links have more serious crashes than their setting predicts? | Two-period persistence, decile calibration | In use for shortlisting. Calibration offset noted (§5). |
+| Road-site screening | Probabilistic · empirical Bayes | Ranking and estimation | Beta-binomial excess over road-setting and supported road-user-stratum expectations, with shrinkage | Which junctions and road links retain excess serious crashes after allowing for road-user mix? | Side-by-side ranks, two-period persistence, decile calibration | Exploratory shortlisting. Calibration offset noted (§5). |
+| Hotspot factor profile | Descriptive · matched reference | Local diagnosis | Site factor shares against year- and road-setting-matched crash shares, with Wilson intervals | Which recorded crash patterns are prevalent at each shortlisted site? | Counts, known-data denominators, matched share differences | Investigation aid; not causal or a treatment-effect estimate. |
 | Association rules | Unsupervised · association rule learning | Pattern mining | Apriori (`mlxtend`) | Which pairs of conditions often come with a serious outcome? | Support, confidence, lift | Descriptive. Redundancy filter still to do. |
 
 ### 1.1 Cheat-sheet profile of the chosen algorithms
@@ -50,7 +51,7 @@ The profile columns are taken from `ML Model Cheat Sheet.xlsx` (sheet *ML Cheat 
 
 ## 2. Framing constraints that shape every choice
 
-1. **No operational user or decision is defined yet.** Phase 1 leaves open who would use a prediction, when it would be made and what it would trigger. So every model is chosen for explanation and honest evaluation, not for best-possible accuracy.
+1. **The intended user is a council or road-safety administration prioritising inspections and funding.** The model supports shortlisting and local diagnosis; the decision thresholds, eligible treatments and funding rules still require agency agreement.
 2. **The inputs describe the crash after it happened.** Crash nature, movement code (DCA) and unit counts are known only once a crash has occurred. The classifiers therefore estimate severity *given the crash*. They cannot forecast where or when crashes will happen.
 3. **No exposure data.** There are no traffic volumes, travel or population, so models compare outcomes among recorded crashes, not risk per trip or per person.
 4. **The outcome label drifts.** The hospitalisation share of injury crashes rose from 30.5% to 49.1% over 2001–2024 while the fatal share stayed level ([`Data_Engineering.md`](Data_Engineering.md) §5). Any model that pools years learns that drift. All models are fitted inside the stable window (2020–2024) or use year-specific expectations.
@@ -299,7 +300,7 @@ The apparent "protective" bus association in V5 disappears once road setting is 
 
 ---
 
-## 5. Road-site screening model
+## 5. Road-site screening and hotspot diagnosis
 
 *Code: `traffic_road_sites.py` for the geometry. Notebook: Phase 3 "Screen road sites for excess serious crashes".*
 
@@ -315,10 +316,20 @@ The apparent "protective" bus association in V5 disappears once road setting is 
 
 - **A road-safety standard.** It follows the Highway Safety Manual's network-screening idea of the *excess proportion of specific crash types*. That works without traffic volumes, which we don't have.
 - **Excess, not count.** Busy sites are only flagged if they are severe for their setting, not just busy.
-- **A fair comparison.** Each crash's expected serious share comes from the statewide share for its **year × site type (junction or link) × speed zone × remoteness**. Including the year cancels the severity drift.
+- **A fair comparison.** The V6 reference used the statewide share for each crash's **year × site type (junction or link) × speed zone × remoteness**. Including the year cancels the severity drift.
 - **Real road units.** Sites are junctions (crash-coded intersections snapped within 40 m) and same-named links between junctions (snapped within 30 m), not arbitrary clusters or grid cells.
 
-### 5.3 Estimation
+### 5.3 V7 road-user adjustment and factor profile
+
+V7 retains the V6 road-setting expectation and adds a road-user-adjusted expectation. Each crash is assigned to one mutually exclusive road-user group using recorded unit counts: pedestrian/cyclist, motorcycle/moped, truck/bus, car/other unit, no classifiable unit type, or unit type not recorded. If a crash has several unit groups, the first applicable group in that order is used.
+
+The adjusted expected serious probability is the observed rate for the crash's **year × site type × speed zone × remoteness × road-user group** cell when that cell contains at least 30 crashes. Smaller cells use the road-setting-only rate. This avoids basing the adjustment on very small reference groups. The notebook sums those probabilities by site and estimates a separate beta-binomial overdispersion and shrinkage constant for the adjusted screen. It ranks by road-user-adjusted shrunk excess while retaining the V6 road-setting-only estimates and ranks alongside it.
+
+The factor profile compares each site's crash-level unit involvement and recorded crash/road-condition categories against year- and road-setting-matched crashes. It includes local counts, known-data denominators, Wilson 95% intervals, expected counts, matched shares and percentage-point differences. Categorical fields show up to five most frequent observed levels per site. This makes the list more useful for local inspection, but it does not identify a causal factor or prove that a particular treatment will reduce crashes.
+
+Reported driver/crash factors such as speed involvement, drink driving, fatigue and vehicle defects are available only in grouped year × police-region files, not linked to individual crashes. They are therefore not included in the per-hotspot factor profile. Adding them would require crash-level source fields or a reliable linkage.
+
+### 5.4 Estimation
 
 For site *i* with *n* injury crashes, observed serious crashes *O* and expected serious crashes *E* = Σ stratum shares:
 
@@ -338,7 +349,7 @@ For site *i* with *n* injury crashes, observed serious crashes *O* and expected 
 
 **Why empirical Bayes rather than a full safety performance function:** a negative binomial safety performance function needs traffic volumes. Beta-binomial shrinkage toward the stratum expectation is the volume-free equivalent and needs no extra package.
 
-### 5.4 Validation and what it showed
+### 5.5 Validation and what it showed
 
 A two-period test ranked sites on 2015–2019 and measured them in 2020–2024:
 
@@ -346,7 +357,7 @@ A two-period test ranked sites on 2015–2019 and measured them in 2020–2024:
 - **Excess ranking.** The top 100 by raw or shrunk excess kept **45–50** serious crashes above expected, about 15% of their earlier raw excess. These are persistent severity problems.
 - **Calibration.** Pooled by decile, shrunk estimates track the later period with a slope close to 1. Raw estimates span −34 to +32 points but the later period only −9 to +6.
 - **Shrinkage did not improve the ranking order** over raw excess. Its benefit is the size of the estimates, not which sites are listed.
-- **Known offset.** Shrunk estimates run about 3–4 points high because busy sites sit below their stratum's expected share, from +3.2 points at one-crash sites to −7.4 at sites with 20 or more. The shrinkage strength is about right; the reference it shrinks towards is off. **Next step:** add site crash frequency (or traffic volume) to the strata.
+- **Known offset in the V6 baseline.** Shrunk estimates run about 3–4 points high because busy sites sit below their stratum's expected share, from +3.2 points at one-crash sites to −7.4 at sites with 20 or more. The shrinkage strength is about right; the reference it shrinks towards is off. V7 retains this road-setting-only comparison. **Next step:** add site crash frequency (or traffic volume) to the strata and check whether it improves calibration after the road-user adjustment.
 - **Robustness (R6).** The top 100 keep 98–100 sites under tighter (30/20 m) or looser (50/40 m) snapping and minimum crash counts of 3 or 10. They keep 95 when the year is dropped from the strata. Dropping remoteness changes the list to 61 shared sites and k falls from 21 to 8, so remoteness must stay in the reference.
 - **Interpretation note.** The top-ranked links are largely recreational motorcycle routes: 33% of their crashes involve a motorcycle, against 12% statewide. The expectation allows for road setting but not road users, so a road-user-adjusted variant is listed as a follow-up.
 
