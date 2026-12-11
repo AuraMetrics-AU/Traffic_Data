@@ -17,6 +17,7 @@
 | 7 | Analytical system architecture | [`Analytical_System_Architecture.md`](Analytical_System_Architecture.md) | The system figure: layers, interconnections, operations, interactions and communication |
 | 8 | Timeline and milestones | [`Timeline_and_Milestones.md`](Timeline_and_Milestones.md) | Completed work, plan T1–T14 with effort, milestones M0–M9, critical path, progress monitoring |
 | 9 | Risk management | [`Risk_Management.md`](Risk_Management.md) | 33 risks, from technical to social, with strategies, triggers, owners and the review process |
+| — | Models and techniques summary | [`Models_and_Techniques_Summary.md`](Models_and_Techniques_Summary.md) | The five models, ten statistical techniques and the selection rationale in one compact read |
 | — | Background review | [`Review_Improvements_05.md`](../Improvements/Review_Improvements_05.md) | The V5 review that led to V6, with implementation status |
 
 ## How the documents connect

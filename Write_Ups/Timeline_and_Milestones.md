@@ -174,4 +174,4 @@ T3 ──► M4 ──► T11 ────────────────�
 ---
 
 <!-- project-docs-nav -->
-**Project documentation:** [Index](Documentation_Index.md) · [Goals and tasks](Analytical_Goals_and_Tasks.md) · [Data and resources](Data_and_Resources.md) · [Data engineering](Data_Engineering.md) · [Analytics methods](Analytics_Methods.md) · [Model engineering](Model_Engineering.md) · [Implementation design](Implementation_Design.md) · [System architecture](Analytical_System_Architecture.md) · **Timeline and milestones** · [Risk management](Risk_Management.md)
+**Project documentation:** [Index](Documentation_Index.md) · [Goals and tasks](Analytical_Goals_and_Tasks.md) · [Data and resources](Data_and_Resources.md) · [Data engineering](Data_Engineering.md) · [Analytics methods](Analytics_Methods.md) · [Model engineering](Model_Engineering.md) · [Models and techniques summary](Models_and_Techniques_Summary.md) · [Implementation design](Implementation_Design.md) · [System architecture](Analytical_System_Architecture.md) · **Timeline and milestones** · [Risk management](Risk_Management.md)
