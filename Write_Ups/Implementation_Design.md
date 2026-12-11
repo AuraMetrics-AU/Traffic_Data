@@ -405,10 +405,10 @@ This is a proposed design, not yet built. It follows the same patterns as the ex
 | DuckDB or Polars | Faster columnar processing | Data fits comfortably in pandas, and the run takes about a minute |
 | MLflow | Experiment tracking, model registry | Adopt if a model goes into operational use. For now, experiment tables are exported and the manifest records versions. |
 | Prefect, Airflow or cron | Scheduled pipelines | The refresh is infrequent. A scheduled batch run (§18) can start with cron and the headless runner. |
-| Docker | Reproducible runtime | Recommended for the deployment step (§18). A `requirements.txt` lockfile comes first. |
+| Docker | Reproducible runtime | Recommended for the deployment step (§18). `requirements.txt` now pins the V7 package versions, which a container would build from. |
 | pandera or Great Expectations | Declarative data validation | The in-run assertions (§9) do this job. They could migrate to pandera schemas with the pytest suite. |
 | Plotly or Kepler.gl | Interactive charts and large-point maps in the notebook | Tableau and the Esri page already serve interactivity. Kept out to avoid duplication and dependencies. |
-| XGBoost, LightGBM, CatBoost, statsmodels, SHAP | Alternative models and explainers | See `Model_Engineering.md` §2.1 and §8 |
+| XGBoost, LightGBM, CatBoost, statsmodels, the `shap` package | Alternative models and explainers | See `Model_Engineering.md` §2.1 and §8. V7 computes exact SHAP values for its logistic model in `traffic_hotspot_profiles.py`, so the package isn't needed. |
 
 ---
 

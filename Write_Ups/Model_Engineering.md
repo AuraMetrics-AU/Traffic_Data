@@ -1,6 +1,6 @@
 # Model engineering — Queensland road crash analysis
 
-*Covers the models in `Traffic_Incidents_V7.ipynb` (30 November 2026): what each answers, which algorithm was chosen and why, the alternatives considered, how each is validated, and what limits it. The model register uses the headings of [`ML Model Cheat Sheet.xlsx`](../ML%20Model%20Cheat%20Sheet.xlsx): family, task, algorithm, metrics, advantages and disadvantages. The models sit in CRISP-ML(Q) **Phase 3 · Modelling** and **Phase 4 · Evaluation**. The data preparation behind them is in [`Data_Engineering.md`](Data_Engineering.md).*
+*Covers the models in `Traffic_Incidents_V7.ipynb` (30 November 2026, with the SHAP explanation step added on 5 December 2026): what each answers, which algorithm was chosen and why, the alternatives considered, how each is validated, and what limits it. The model register uses the headings of [`ML Model Cheat Sheet.xlsx`](../ML%20Model%20Cheat%20Sheet.xlsx): family, task, algorithm, metrics, advantages and disadvantages. The models sit in CRISP-ML(Q) **Phase 3 · Modelling** and **Phase 4 · Evaluation**. The data preparation behind them is in [`Data_Engineering.md`](Data_Engineering.md).*
 
 ---
 
@@ -10,7 +10,7 @@
 2. [Framing constraints that shape every choice](#2-framing-constraints-that-shape-every-choice)
 3. [Severity classifiers](#3-severity-classifiers)
 4. [Adjusted-odds model](#4-adjusted-odds-model)
-5. [Road-site screening model](#5-road-site-screening-model)
+5. [Road-site screening and hotspot diagnosis](#5-road-site-screening-and-hotspot-diagnosis)
 6. [Association rules](#6-association-rules)
 7. [Statistical comparison methods](#7-statistical-comparison-methods)
 8. [Models considered and not used](#8-models-considered-and-not-used)
@@ -19,7 +19,7 @@
 11. [Experimental design](#11-experimental-design)
 12. [References](#12-references)
 
-> **Coverage of the methodology brief.** Method details and formulas: §3.4, §3.6, §4, §5.3, §6. Selection criteria: §2.1 and the "why" in each model section. Supporting material: §1.1 (cheat sheet), §12 (references), and the notebook's figures and exports. Experimental design: §11 (the R1–R7 programme, with results). Evaluation metrics, why chosen and how implemented: §3.6 and §11.3. Descriptive analytics methods and the full experiment log are in [`Analytics_Methods.md`](Analytics_Methods.md).
+> **Coverage of the methodology brief.** Method details and formulas: §3.4, §3.6, §4, §5.3, §5.6, §6. Selection criteria: §2.1 and the "why" in each model section. Models considered and rejected: §8. Supporting material: §1.1 (cheat sheet), §12 (references), and the notebook's figures and exports. Experimental design: §11 (the R1–R7 programme, with results). Evaluation metrics, why chosen and how implemented: §3.6 and §11.3. Descriptive analytics methods and the full experiment log are in [`Analytics_Methods.md`](Analytics_Methods.md).
 
 ---
 
@@ -32,6 +32,7 @@
 | Adjusted odds | Supervised · linear (inferential) | Binary regression | Unpenalised logistic regression with Wald 95% intervals | How is each road user or setting associated with a serious outcome, holding the others constant? | Odds ratios with intervals | In use for description |
 | Road-site screening | Probabilistic · empirical Bayes | Ranking and estimation | Beta-binomial excess over road-setting and supported road-user-stratum expectations, with shrinkage | Which junctions and road links retain excess serious crashes after allowing for road-user mix? | Side-by-side ranks, two-period persistence, decile calibration | Exploratory shortlisting. Calibration offset noted (§5). |
 | Hotspot factor profile | Descriptive · matched reference | Local diagnosis | Site factor shares against year- and road-setting-matched crash shares, with Wilson intervals | Which recorded crash patterns are prevalent at each shortlisted site? | Counts, known-data denominators, matched share differences | Investigation aid; not causal or a treatment-effect estimate. |
+| Hotspot SHAP explanation (V7) | Supervised · linear (explanatory) | Attribution | Unpenalised logistic regression on 129,143 screened injury crashes (2015–2024), with exact linear SHAP values computed in `traffic_hotspot_profiles.py` | Which recorded fields push each shortlisted site's crashes towards a serious outcome, and how much of its serious share do they explain? | Mean absolute SHAP per field, per-site odds multipliers, explained and unexplained serious share | Investigation aid for the top 100 sites; associations, not treatment effects (§5.6). |
 | Association rules | Unsupervised · association rule learning | Pattern mining | Apriori (`mlxtend`) | Which pairs of conditions often come with a serious outcome? | Support, confidence, lift | Descriptive. Redundancy filter still to do. |
 
 ### 1.1 Cheat-sheet profile of the chosen algorithms
@@ -57,7 +58,7 @@ The profile columns are taken from `ML Model Cheat Sheet.xlsx` (sheet *ML Cheat 
 4. **The outcome label drifts.** The hospitalisation share of injury crashes rose from 30.5% to 49.1% over 2001–2024 while the fatal share stayed level ([`Data_Engineering.md`](Data_Engineering.md) §5). Any model that pools years learns that drift. All models are fitted inside the stable window (2020–2024) or use year-specific expectations.
 5. **The fatal class is rare.** Fatal crashes are about 1.9% of injury crashes, so accuracy is meaningless for them. Ranking quality (average precision) and the false-alert count are the relevant measures.
 6. **Grouped files cannot link to crashes.** Drink-driving, speed, fatigue and driver flags exist only per year × region, so no crash-level model can use them.
-7. **The environment is pinned.** Package versions are fixed in the release manifest. Alternatives that need new packages (XGBoost, LightGBM, CatBoost, statsmodels, SHAP) were weighed against that cost.
+7. **The environment is pinned.** Package versions are fixed in the release manifest. Alternatives that need new packages (XGBoost, LightGBM, CatBoost, statsmodels, the `shap` package) were weighed against that cost. V7 uses SHAP values without adding the package: for a logistic regression they have an exact closed form, computed in project code (§5.6).
 
 ### 2.1 Selection criteria
 
@@ -359,7 +360,50 @@ A two-period test ranked sites on 2015–2019 and measured them in 2020–2024:
 - **Shrinkage did not improve the ranking order** over raw excess. Its benefit is the size of the estimates, not which sites are listed.
 - **Known offset in the V6 baseline.** Shrunk estimates run about 3–4 points high because busy sites sit below their stratum's expected share, from +3.2 points at one-crash sites to −7.4 at sites with 20 or more. The shrinkage strength is about right; the reference it shrinks towards is off. V7 retains this road-setting-only comparison. **Next step:** add site crash frequency (or traffic volume) to the strata and check whether it improves calibration after the road-user adjustment.
 - **Robustness (R6).** The top 100 keep 98–100 sites under tighter (30/20 m) or looser (50/40 m) snapping and minimum crash counts of 3 or 10. They keep 95 when the year is dropped from the strata. Dropping remoteness changes the list to 61 shared sites and k falls from 21 to 8, so remoteness must stay in the reference.
-- **Interpretation note.** The top-ranked links are largely recreational motorcycle routes: 33% of their crashes involve a motorcycle, against 12% statewide. The expectation allows for road setting but not road users, so a road-user-adjusted variant is listed as a follow-up.
+- **Interpretation note.** The top-ranked links are largely recreational motorcycle routes: 33% of their crashes involve a motorcycle, against 12% statewide. The expectation allows for road setting but not road users, so a road-user-adjusted variant is listed as a follow-up. V7 adds it (§5.3).
+
+### 5.6 V7 SHAP explanation of shortlisted sites
+
+*Code: `encode_fields`, `linear_shap`, `site_shap_profile` and `site_shap_summary` in `traffic_hotspot_profiles.py`, tested in `tests/test_traffic_hotspot_profiles.py`. Notebook: Phase 3 "Explain each hotspot with crash-level SHAP values".*
+
+The excess ranking (§5.4) says which sites have more serious crashes than similar sites, and the factor profile (§5.3) says which recorded conditions are over-represented there. Neither says how much each condition moves the odds of a serious outcome once the others are held constant. The SHAP step fills that gap.
+
+| | |
+|---|---|
+| **Model** | Unpenalised logistic regression (`C = inf`, Newton–Cholesky) for fatal or hospitalisation, fitted to the 129,143 screened injury crashes of 2015–2024 (59 terms in 17 fields; serious share 47.0%) |
+| **Fields** | **Road design and control:** speed zone, horizontal and vertical alignment, roadway feature, traffic control. **Lighting and surface:** lighting, road surface. **Road users:** six involvement flags, including single vehicle with no pedestrian (a run-off-road signal). **Context:** remoteness, weather, time of week, crash year. |
+| **Encoding** | Same rules as the adjusted-odds model (§4): levels under 100 crashes pooled, most common level as reference, crash nature and movement code left out so they don't absorb the road-user effects. Crash year enters as a category, which absorbs the severity drift. |
+| **Explanation** | Exact linear SHAP values on the log-odds scale, summed over each field's one-hot terms |
+| **Outputs** | `result_shap_field_importance`, `result_hotspot_shap_profile`, `result_hotspot_shap_summary`, `result_hotspot_shap_levers` in `Tableau data V7/` |
+
+**Formulas.**
+- For crash *i* and term *j*, with the features treated as independent, the SHAP value is φᵢⱼ = βⱼ(xᵢⱼ − x̄ⱼ). This is measured against the average screened crash.
+- The base value is β₀ + Σⱼ βⱼx̄ⱼ, the log-odds of the average crash. Base plus a crash's SHAP values reproduces its log-odds exactly; the notebook asserts this.
+- A field's value for a crash is the sum over its one-hot terms, so each field is explained as a whole.
+- **Odds multiplier** for a site and field = exp(mean of the field's SHAP values over the site's crashes). This is how much the field moves the odds of a serious outcome for the site's typical crash, compared with the average screened crash.
+- **Level driving contribution:** the level whose crashes push hardest in the direction of the site's total for that field. It is not always the site's most common level.
+- **Explained shift** = model-expected serious share − statewide share. **Unexplained** = observed share − model-expected share: what the recorded fields do not account for, and what a site visit would need to explain.
+- **Leading lever:** the field with the largest positive mean contribution outside the context group. Context fields are explained but never named as a lever.
+
+**Why this approach.**
+- **Exact rather than approximate.** For a linear model SHAP has a closed form, so no sampling or background-set choice is needed, and the values add up to the model's prediction.
+- **No new dependency.** About 30 lines of NumPy replace the `shap` package in the pinned environment (§2, constraint 7).
+- **Interpretable model.** Explaining the logistic regression, not the boosting classifier, keeps the explanation in odds terms that road-safety staff already use. Boosting gave no better ranking (§3.7).
+- **Separates context from levers.** Remoteness, weather, time and year shape severity but are not things a council can change, so they never lead.
+
+**Results (top 100 sites, 2015–2024).**
+- **Statewide importance** (mean |SHAP|, log-odds): single vehicle with no pedestrian 0.29, remoteness 0.25, motorcycle 0.25, speed zone 0.14, crash year 0.13, lighting 0.12, pedestrian 0.11.
+- **Leading levers:** speed zone at 28 sites (most often 80–90 km/h), roadway feature at 27 (most often cross intersections), single vehicle with no pedestrian at 14, motorcycle at 11, lighting and vertical alignment at 5 each.
+- **Levers raising the odds by at least 10%:** speed zone at 35 sites (median multiplier 1.26), single vehicle at 26 (1.39), roadway feature at 24 (1.19), motorcycle at 14 (1.41).
+- **Example.** The top-ranked site, Beechmont Road (a link at Advancetown), had an observed serious share of 83.8%. The model expected 66.1% against 47.0% statewide, so it explains a 19-point shift and leaves 18 points unexplained. Its leading lever is motorcycle involvement (odds multiplier 1.74).
+
+**How to read it.** A lever that leads at many sites is a candidate for a statewide program, for example run-off-road treatments where single-vehicle crashes lead, or speed management where higher speed zones lead. A site with a large unexplained remainder needs a site visit before any lever is named.
+
+**Limits.**
+- The ranking is unchanged: it stays on road-user-adjusted shrunk excess (§5.3). Speed zone, remoteness and road-user mix already set the screening reference, so the excess that ranks a site is net of them. Their SHAP values show why the site's crashes tend to be severe at all; the unexplained remainder is closer to what the ranking measures.
+- Linear SHAP assumes independent features. Correlated fields, such as speed zone and remoteness, share credit in a way that depends on the model's coefficients.
+- These are associations among recorded injury crashes. They suggest what to inspect first at each site, not the effect of changing it.
+- Unlike the classifiers (§3), the model pools 2015–2024 to match the screening period; crash year as a category absorbs the drift in the serious share as a shift per year, but not any change in how the drift varies between settings.
 
 ---
 
@@ -424,6 +468,7 @@ These are not machine-learning models, but they are model-based comparisons that
 | DBSCAN (clustering) | Hotspots | V5 incumbent. Count-based, so it favours busy sites, and it chains along roads. |
 | Negative binomial safety performance function | Site screening | Needs traffic volumes |
 | Kernel density or Getis–Ord hot-spot statistics | Hotspots | Areal rather than road units, and still count-driven without exposure |
+| `shap` package (TreeExplainer, KernelExplainer) | Explaining shortlisted sites (V7) | Not needed. A logistic regression has exact SHAP values in closed form, computed in `traffic_hotspot_profiles.py` (§5.6). Tree SHAP on the boosting classifier would add a dependency to explain a model that ranked no better (§3.7). |
 | FP-Growth (association) | Rules | Same rules as Apriori, and speed isn't a constraint here |
 | Time-series forecasting (for example ARIMA, Prophet) | Trends | No operational forecasting need is defined, and the severity series has a grading break. Breakpoint or interrupted time-series analysis is listed for later. |
 
@@ -533,10 +578,11 @@ The development experiments (E-series, the full log in [`Analytics_Methods.md`](
 - Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *Annals of Statistics*, 29(5), 1189–1232.
 - Hauer, E. (1997). *Observational Before–After Studies in Road Safety*. Pergamon. (Empirical Bayes and regression to the mean.)
 - Ke, G. et al. (2017). LightGBM: a highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems*, 30.
+- Lundberg, S. M. & Lee, S.-I. (2017). A unified approach to interpreting model predictions. *Advances in Neural Information Processing Systems*, 30. (SHAP values.)
 - Pedregosa, F. et al. (2011). Scikit-learn: machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
 - Saito, T. & Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. *PLOS ONE*, 10(3), e0118432.
 - Studer, S. et al. (2021). Towards CRISP-ML(Q): a machine learning process model with quality assurance methodology. *Machine Learning and Knowledge Extraction*, 3(2), 392–413.
-- Supporting material in this project: `ML Model Cheat Sheet.xlsx` (model families, metrics, deployment strategies, definitions); notebook figures (precision–recall, reliability, importance, persistence, reliability experiments); `Tableau data V6/result_*` tables.
+- Supporting material in this project: `ML Model Cheat Sheet.xlsx` (model families, metrics, deployment strategies, definitions); notebook figures (precision–recall, reliability, importance, persistence, reliability experiments); `Tableau data V7/result_*` tables.
 
 ---
 

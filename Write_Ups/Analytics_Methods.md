@@ -200,6 +200,16 @@ Excess serious crashes at junctions and links. The original V6 method is covered
 - **How to read:** A high road-setting-only excess that falls after adjustment suggests the road-user mix accounts for part of the site's excess relative to the reference. The factor profile then shows which recorded patterns are prevalent locally and how they compare with similar year/setting crashes.
 - **Caveats:** The adjustment is descriptive, not a causal estimate. Factors from the grouped driver/crash-factor file are only available by year and police region, so speed involvement, drink driving, fatigue and vehicle defects cannot be profiled for an individual hotspot. The profile does not identify which treatment will work. No traffic-volume exposure is available, so neither excess nor profile shares are risk per trip. The 30-crash cutoff and fallback should be checked in sensitivity analysis.
 
+#### SHAP explanation of shortlisted sites (V7)
+
+- **Phase and section:** Phase 3, "Explain each hotspot with crash-level SHAP values".
+- **Question:** For each of the top 100 sites, which recorded fields push its crashes towards a serious outcome, and how much of its serious share do they explain?
+- **Data:** The 129,143 screened injury crashes of 2015–2024.
+- **Method:** An unpenalised logistic regression on 17 fields in four groups (road design and control, lighting and surface, road users, context), explained with exact linear SHAP values. Each field's values are averaged over a site's crashes and reported as an odds multiplier, with the level driving it. Full formulas and results are in [`Model_Engineering.md`](Model_Engineering.md) §5.6.
+- **Output:** `result_shap_field_importance`, `result_hotspot_shap_profile`, `result_hotspot_shap_summary` and `result_hotspot_shap_levers`.
+- **How to read:** Start with the lever table: a field that leads at many sites (speed zone at 28, roadway feature at 27) is a candidate for a statewide program. Then use the per-site summary to choose what each audit checks first. A large unexplained remainder means a site visit is needed before any lever is named.
+- **Caveats:** Associations among recorded injury crashes, not treatment effects. The site ranking does not change; it stays on road-user-adjusted shrunk excess.
+
 ### 2.5 Road setting and movement
 
 #### Remoteness × speed zone heatmap
@@ -379,6 +389,7 @@ Apriori on the stable window. Covered in `Model_Engineering.md` §6.
 | **Seasonal index** | (count ÷ days in month) ÷ the year's mean daily rate × 100 | Seasonality |
 | **Beta-binomial empirical Bayes** | ρ by method of moments; k = (1 − ρ)/ρ; shrunk excess = (O − E)·n/(n + k) | Road-site screening |
 | **Logistic regression with Wald intervals** | exp(β ± 1.96·SE), SE from (X′WX)⁻¹ | Adjusted odds |
+| **Exact linear SHAP values** | φᵢⱼ = βⱼ(xᵢⱼ − x̄ⱼ) on the log-odds scale, summed over a field's one-hot terms; site odds multiplier = exp(mean φ) | Hotspot explanation (V7) |
 
 ---
 
@@ -397,6 +408,7 @@ The analytical techniques were chosen against the criteria used for the models (
 | Fixed-effects residual correlation | Pooled correlation | Removes region and year composition with plain least squares |
 | Seasonal index per day | Raw monthly counts | Removes month-length and year-level effects, leaving only the seasonal shape |
 | Mutually exclusive crash types | Overlapping flags | Shares add to 100%, and the "car protects" illusion of an overlapping flag is avoided (E9) |
+| Exact linear SHAP values | The `shap` package; permutation importance | Exact and additive for a logistic model, explains each site rather than the model as a whole, and needs no new package |
 | Custom Sankey and treemap code | Plotly or other packages | No new dependency, and totals are asserted in code. The trade-off is static images. |
 
 ## 4. Experiment and diagnostic log
