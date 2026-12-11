@@ -4,3 +4,9 @@ __pycache__/
 .DS_Store
 .cache/
 *.zip
+
+# Private material: keep local, never publish (personal info / course copyright)
+Innovation Studio Course Content/
+420048*
+Assignment-02/*.html
+Assignment-02/*_files/
